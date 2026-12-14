@@ -1,0 +1,382 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Lan"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             x:Class="BarUnleashed.App.Pages.Lan.LanPageView"
+             x:DataType="vm:LanPageViewModel">
+  <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Classes="page">
+      <StackPanel Spacing="6" Margin="4,16,0,4">
+        <TextBlock Text="{x:Static vm:LanStrings.PageTitle}" Classes="h1" />
+        <TextBlock Text="{x:Static vm:LanStrings.Intro}" Classes="body" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" />
+      </StackPanel>
+
+      <!-- Active transport -->
+      <Border Classes="card hero" Padding="26,24" ClipToBounds="True">
+        <StackPanel Spacing="18">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="bigbadge" Classes.on="{Binding IsConnected}">
+              <PathIcon Data="{Binding ActiveIcon, Converter={x:Static shell:Converters.Icon}}" Width="26" Height="26" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="4" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding ActiveTitle}" Classes="h2" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ActiveAddress}" Classes="mono caption" VerticalAlignment="Center" Margin="0,3,0,0"
+                           IsVisible="{Binding IsLan}" />
+              </StackPanel>
+              <TextBlock Text="{Binding ActiveText}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+          <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding IsConnected}">
+            <c:StatusChip Text="{x:Static vm:LanStrings.ChipPaired}" Icon="{DynamicResource Icon.Key}" DotBrush="{DynamicResource Brush.Success}" IsVisible="{Binding IsPaired}" />
+            <c:StatusChip Text="{x:Static vm:LanStrings.ChipNotPaired}" Icon="{DynamicResource Icon.Key}" Classes="off" IsVisible="{Binding !IsPaired}" />
+            <c:StatusChip Text="{Binding BarWifiText}" Icon="{DynamicResource Icon.Wifi}" Classes.off="{Binding !BarOnWifi}"
+                          IsVisible="{Binding BarWifiText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <c:StatusChip Text="{x:Static vm:LanStrings.ChipTokenMemory}" Icon="{DynamicResource Icon.Info}" IsVisible="{Binding TokenInMemory}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Needs USB -->
+      <Border Classes="callout" IsVisible="{Binding ShowNeedsUsb}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <PathIcon Data="{DynamicResource Icon.Usb}" Width="20" Height="20" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,1,12,0" />
+          <StackPanel Grid.Column="1" Spacing="3">
+            <TextBlock Text="{x:Static vm:LanStrings.AccessNeedsUsbTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static vm:LanStrings.AccessNeedsUsbText}" Classes="body" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="small" Content="{x:Static vm:LanStrings.AccessNeedsUsbAction}" Command="{Binding GoConnectCommand}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+      </Border>
+
+      <!-- Pair this PC -->
+      <Border Classes="card" Padding="24,22" IsVisible="{Binding ShowPairCard}">
+        <StackPanel Spacing="18">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="iconbadge" Background="{DynamicResource Brush.AccentSoft}">
+              <PathIcon Data="{DynamicResource Icon.Laptop}" Width="20" Height="20" Foreground="{DynamicResource Brush.Accent}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="14,0,12,0" Spacing="3" VerticalAlignment="Center">
+              <TextBlock Text="{x:Static vm:LanStrings.PairTitle}" Classes="h3" />
+              <TextBlock Text="{x:Static vm:LanStrings.PairHelp}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+            <Panel Grid.Column="2" VerticalAlignment="Center">
+              <Button Classes="accent" Command="{Binding Pair.StartCommand}" IsVisible="{Binding !IsPaired}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{DynamicResource Icon.Link}" Width="14" Height="14" />
+                  <TextBlock Text="{Binding PairButtonText}" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding Pair.StartCommand}" Content="{Binding PairButtonText}" IsVisible="{Binding IsPaired}" />
+            </Panel>
+          </Grid>
+
+          <!-- choose a password -->
+          <Border Classes="inner" IsVisible="{Binding Pair.NeedsKey}">
+            <StackPanel Spacing="12">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{x:Static vm:LanStrings.PairNeedsKeyTitle}" FontWeight="SemiBold" FontSize="14.5" />
+                <TextBlock Text="{x:Static vm:LanStrings.PairNeedsKeyText}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox Text="{Binding Pair.NewKey}" Classes="mono" MaxLength="32" />
+                <Button Grid.Column="1" Classes="ghost small" Margin="8,0,0,0" Command="{Binding Pair.GenerateCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <PathIcon Data="{DynamicResource Icon.Sparkles}" Width="13" Height="13" />
+                    <TextBlock Text="{x:Static vm:LanStrings.AccessKeyGenerate}" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <TextBlock Text="{x:Static vm:LanStrings.AccessKeyRule}" Classes="caption" Margin="6,0,0,0"
+                         IsVisible="{Binding Pair.KeyError, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+              <TextBlock Text="{Binding Pair.KeyError}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" Margin="6,0,0,0"
+                         IsVisible="{Binding Pair.KeyError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Content="{x:Static vm:LanStrings.AccessKeyCancel}" Command="{Binding Pair.ResetCommand}" />
+                <Button Classes="accent" Content="{x:Static vm:LanStrings.PairContinue}" Command="{Binding Pair.ContinueCommand}" IsEnabled="{Binding Pair.CanContinue}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- progress -->
+          <ItemsControl ItemsSource="{Binding Pair.Steps}" IsVisible="{Binding Pair.ShowSteps}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PairStepViewModel">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Panel Width="28" Height="28" VerticalAlignment="Center">
+                    <Border Classes="stepdot" IsVisible="{Binding IsPending}">
+                      <TextBlock Text="{Binding Number}" />
+                    </Border>
+                    <c:Spinner Width="22" Height="22" IsVisible="{Binding IsRunning}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Classes="stepdot done" IsVisible="{Binding IsDone}">
+                      <PathIcon Data="{DynamicResource Icon.Check}" Width="13" Height="13" />
+                    </Border>
+                    <Border Classes="stepdot warn" IsVisible="{Binding IsWarning}">
+                      <PathIcon Data="{DynamicResource Icon.Alert}" Width="13" Height="13" />
+                    </Border>
+                    <Border Classes="stepdot fail" IsVisible="{Binding IsFailed}">
+                      <PathIcon Data="{DynamicResource Icon.Close}" Width="12" Height="12" />
+                    </Border>
+                  </Panel>
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                             Classes.dim="{Binding IsPending}" FontSize="14" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Border Classes="result" Classes.good="{Binding Pair.IsSuccess}" IsVisible="{Binding Pair.ShowResult}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <PathIcon Data="{DynamicResource Icon.CheckCircle}" Width="18" Height="18" Foreground="{DynamicResource Brush.Success}" IsVisible="{Binding Pair.IsSuccess}" VerticalAlignment="Top" Margin="0,1,12,0" />
+              <PathIcon Data="{DynamicResource Icon.Alert}" Width="18" Height="18" Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding Pair.IsProblem}" VerticalAlignment="Top" Margin="0,1,12,0" />
+              <TextBlock Grid.Column="1" Text="{Binding Pair.ResultText}" TextWrapping="Wrap" FontSize="13.5" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Classes="small" Content="{x:Static vm:LanStrings.PairNotOnWifiAction}" Command="{Binding GoWifiCommand}"
+                      IsVisible="{Binding Pair.ShowWifiAction}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Access -->
+      <StackPanel Spacing="10" IsVisible="{Binding AccessKnown}">
+        <c:SectionHeader Title="{x:Static vm:LanStrings.AccessTitle}" Description="{x:Static vm:LanStrings.AccessHelp}" />
+        <Border Classes="card" Padding="24,22">
+          <StackPanel Spacing="14">
+            <c:SegmentedControl ItemsSource="{Binding AccessModes}" SelectedIndex="{Binding ModeIndex}" IsEnabled="{Binding CanManage}" HorizontalAlignment="Left" MinWidth="330" />
+            <TextBlock Text="{Binding ModeHelp}" Classes="caption" Margin="4,0,0,0" TextWrapping="Wrap" />
+            <Border Classes="danger" IsVisible="{Binding ShowOpenWarning}">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{DynamicResource Icon.Alert}" Width="18" Height="18" Foreground="{DynamicResource Brush.Danger}" VerticalAlignment="Top" Margin="0,1,12,0" />
+                <TextBlock Grid.Column="1" Text="{x:Static vm:LanStrings.AccessOpenWarning}" FontSize="13" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+            <Border Classes="inner" IsVisible="{Binding ShowKeyArea}">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding ShowKeyButton}">
+                  <Border Classes="rowicon"><PathIcon Data="{DynamicResource Icon.Lock}" Width="16" Height="16" /></Border>
+                  <StackPanel Grid.Column="1" Margin="12,0" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static vm:LanStrings.AccessKeyLabel}" FontWeight="Medium" FontSize="14" />
+                    <TextBlock Text="{Binding KeyStatusText}" Classes="caption" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="small" Content="{x:Static vm:LanStrings.AccessKeyChange}" Command="{Binding OpenKeyEditorCommand}" VerticalAlignment="Center" />
+                </Grid>
+                <StackPanel Spacing="10" IsVisible="{Binding KeyEditorOpen}">
+                  <TextBlock Classes="overline" Text="{x:Static vm:LanStrings.AccessKeyLabel}" Margin="6,0,0,0" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Text="{Binding NewKey}" Classes="mono" MaxLength="32" />
+                    <Button Grid.Column="1" Classes="ghost small" Margin="8,0,0,0" Command="{Binding GenerateKeyCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="7">
+                        <PathIcon Data="{DynamicResource Icon.Sparkles}" Width="13" Height="13" />
+                        <TextBlock Text="{x:Static vm:LanStrings.AccessKeyGenerate}" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                  <TextBlock Text="{x:Static vm:LanStrings.AccessKeyRule}" Classes="caption" Margin="6,0,0,0"
+                             IsVisible="{Binding KeyError, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+                  <TextBlock Text="{Binding KeyError}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" Margin="6,0,0,0"
+                             IsVisible="{Binding KeyError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                    <Button Content="{x:Static vm:LanStrings.AccessKeyCancel}" Command="{Binding CancelKeyCommand}" />
+                    <Button Classes="accent" Content="{x:Static vm:LanStrings.AccessKeySave}" Command="{Binding SaveKeyCommand}" IsEnabled="{Binding CanSaveKey}" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- Tokens (Advanced) -->
+      <StackPanel Spacing="10" IsVisible="{Binding ShowTokens}">
+        <c:SectionHeader Title="{x:Static vm:LanStrings.TokensTitle}" Description="{x:Static vm:LanStrings.TokensHelp}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="ghost small" Command="{Binding RefreshTokensCommand}" ToolTip.Tip="{x:Static vm:LanStrings.TokensRefresh}">
+              <PathIcon Data="{DynamicResource Icon.Refresh}" Width="13" Height="13" />
+            </Button>
+            <Button Classes="ghost danger small" Content="{x:Static vm:LanStrings.TokensRevokeAll}" Command="{Binding RevokeAllCommand}" />
+          </StackPanel>
+        </c:SectionHeader>
+        <Border Classes="list">
+          <StackPanel>
+            <TextBlock Text="{x:Static vm:LanStrings.TokensEmpty}" Classes="caption" Margin="18,16" IsVisible="{Binding ShowTokensEmpty}" />
+            <ItemsControl ItemsSource="{Binding Tokens}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LanTokenItem">
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,10">
+                    <Border Classes="rowicon"><PathIcon Data="{DynamicResource Icon.Key}" Width="16" Height="16" /></Border>
+                    <StackPanel Grid.Column="1" Margin="14,0" Spacing="3" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Border Classes="tag" IsVisible="{Binding IsThisPc}"><TextBlock Text="{x:Static vm:LanStrings.TokenThisPc}" /></Border>
+                      </StackPanel>
+                      <WrapPanel ItemSpacing="10">
+                        <TextBlock Text="{Binding DisplayId}" Classes="mono caption" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="ghost icon danger" Command="{Binding Owner.RevokeTokenCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="{x:Static vm:LanStrings.TokenRevoke}" VerticalAlignment="Center">
+                      <PathIcon Data="{DynamicResource Icon.Trash}" Width="15" Height="15" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <TextBlock Text="{x:Static vm:LanStrings.TokensUnsupported}" Classes="caption" Margin="4,0" IsVisible="{Binding ShowTokensUnsupported}" />
+
+      <!-- Discovery -->
+      <StackPanel Spacing="10">
+        <c:SectionHeader Title="{x:Static vm:LanStrings.FindTitle}" Description="{x:Static vm:LanStrings.FindHelp}">
+          <Button Classes="ghost small" Command="{Binding SearchCommand}" IsEnabled="{Binding !IsSearching}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{DynamicResource Icon.Search}" Width="13" Height="13" />
+              <TextBlock Text="{x:Static vm:LanStrings.FindSearch}" />
+            </StackPanel>
+          </Button>
+        </c:SectionHeader>
+        <Border Classes="list">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="18,16" IsVisible="{Binding IsSearching}">
+              <c:Spinner Width="18" Height="18" />
+              <TextBlock Text="{x:Static vm:LanStrings.FindSearching}" Classes="caption" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{x:Static vm:LanStrings.FindNone}" Classes="caption" Margin="18,16" TextWrapping="Wrap" IsVisible="{Binding ShowBarsEmpty}" />
+            <ItemsControl ItemsSource="{Binding Bars}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LanBarItem">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="12,10">
+                    <Border Classes="rowicon"><PathIcon Data="{DynamicResource Icon.BusyBar}" Width="18" Height="18" /></Border>
+                    <StackPanel Grid.Column="1" Margin="14,0" Spacing="2" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Border Classes="tag" IsVisible="{Binding IsThisBar}"><TextBlock Text="{x:Static vm:LanStrings.FindThisBar}" /></Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Address}" Classes="mono caption" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding Status}" Classes="caption" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Button Grid.Column="3" Classes="small" Content="{x:Static vm:LanStrings.FindConnect}" Command="{Binding Owner.ConnectBarCommand}"
+                            CommandParameter="{Binding}" IsVisible="{Binding CanConnect}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Classes="divider" Margin="16,4" IsVisible="{Binding SearchStarted}" />
+            <StackPanel Spacing="10" Margin="16,14,16,16">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{x:Static vm:LanStrings.ManualTitle}" FontWeight="Medium" FontSize="14" />
+                <TextBlock Text="{x:Static vm:LanStrings.ManualHelp}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <Grid ColumnDefinitions="2*,Auto,*">
+                <TextBox Text="{Binding ManualAddress}" Classes="mono" Classes.bad="{Binding ManualError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                         PlaceholderText="{x:Static vm:LanStrings.ManualPlaceholder}" />
+                <Button Grid.Column="1" Margin="10,0,0,0" Content="{x:Static vm:LanStrings.ManualConnect}" Command="{Binding ConnectManualCommand}" />
+              </Grid>
+              <TextBlock Text="{Binding ManualError}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" Margin="6,0,0,0"
+                         IsVisible="{Binding ManualError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+
+  <UserControl.Styles>
+    <Style Selector="Border.bigbadge">
+      <Setter Property="Width" Value="56" />
+      <Setter Property="Height" Value="56" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.bigbadge.on">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    </Style>
+    <Style Selector="Border.bigbadge.on PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Border.inner">
+      <Setter Property="Background" Value="#0CFFFFFF" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="16,14" />
+    </Style>
+    <Style Selector="Border.danger">
+      <Setter Property="Background" Value="#2A1414" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,12" />
+    </Style>
+    <Style Selector="Border.result">
+      <Setter Property="Background" Value="#2A2112" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,12" />
+    </Style>
+    <Style Selector="Border.result.good">
+      <Setter Property="Background" Value="#12261A" />
+    </Style>
+    <Style Selector="Border.rowicon">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.tag">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.tag TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Border.stepdot">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="CornerRadius" Value="13" />
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.stepdot TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.stepdot.done">
+      <Setter Property="Background" Value="{DynamicResource Brush.Success}" />
+    </Style>
+    <Style Selector="Border.stepdot.warn">
+      <Setter Property="Background" Value="{DynamicResource Brush.Warning}" />
+    </Style>
+    <Style Selector="Border.stepdot.fail">
+      <Setter Property="Background" Value="{DynamicResource Brush.Danger}" />
+    </Style>
+    <Style Selector="Border.stepdot PathIcon">
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="TextBlock.dim">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextTertiary}" />
+    </Style>
+    <Style Selector="TextBox.mono">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    </Style>
+    <Style Selector="TextBox.bad">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warning}" />
+    </Style>
+    <Style Selector="c|StatusChip.off">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextTertiary}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

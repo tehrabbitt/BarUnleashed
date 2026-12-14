@@ -1,0 +1,19 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Timer"
+             xmlns:app="using:BarUnleashed.App"
+             x:Class="BarUnleashed.App.Pages.Timer.TimerProfileEditorView"
+             x:DataType="vm:TimerProfileEditorViewModel">
+  <StackPanel Spacing="20">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="overline" Text="{x:Static app:Strings.TimerProfileTitle}" Margin="6,0,0,0" />
+      <TextBox Text="{Binding Editor.Title}" MaxLength="40" PlaceholderText="{Binding SlotName}" />
+    </StackPanel>
+    <vm:TimerSettingsEditor DataContext="{Binding Editor}" />
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="{x:Static app:Strings.TimerCancel}" Command="{Binding CancelCommand}" />
+      <Button Classes="accent" Content="{x:Static app:Strings.TimerSave}" Command="{Binding SaveCommand}" IsEnabled="{Binding !IsSaving}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

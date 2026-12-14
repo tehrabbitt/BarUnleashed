@@ -1,0 +1,213 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Wifi"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             x:Class="BarUnleashed.App.Pages.Wifi.WifiPageView"
+             x:DataType="vm:WifiPageViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Classes="page">
+      <StackPanel Spacing="4" Margin="4,16,0,4">
+        <TextBlock Text="{x:Static vm:WifiStrings.PageTitle}" Classes="h1" />
+        <TextBlock Text="{x:Static vm:WifiStrings.Subtitle}" Classes="body" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Border Classes="callout" IsVisible="{Binding ViaLan}">
+        <Grid ColumnDefinitions="Auto,*">
+          <PathIcon Data="{DynamicResource Icon.Alert}" Width="20" Height="20" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,1,12,0" />
+          <StackPanel Grid.Column="1" Spacing="3">
+            <TextBlock Text="{x:Static vm:WifiStrings.LanWarningTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static vm:WifiStrings.LanWarningText}" Classes="body" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Status -->
+      <Border Classes="card hero" Padding="26,24" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,Auto">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="bigbadge" Classes.on="{Binding IsWifiConnected}">
+              <Panel>
+                <PathIcon Data="{Binding StatusIcon, Converter={x:Static shell:Converters.Icon}}" Width="26" Height="26" IsVisible="{Binding !IsWifiBusy}" />
+                <c:Spinner Width="24" Height="24" IsVisible="{Binding IsWifiBusy}" />
+              </Panel>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="18,0,12,0" Spacing="4" VerticalAlignment="Center">
+              <TextBlock Text="{Binding StatusTitle}" Classes="h2" TextTrimming="CharacterEllipsis" />
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsWifiConnected}">
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Success}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding StatusText}" Classes="caption" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Text="{Binding StatusText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !IsWifiConnected}" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="small" VerticalAlignment="Center" Content="{x:Static vm:WifiStrings.HowToConnect}"
+                    Command="{Binding GoConnectCommand}" IsVisible="{Binding ShowNoDevice}" />
+            <Button Grid.Column="2" Classes="ghost danger small" VerticalAlignment="Center" Command="{Binding ForgetCommand}"
+                    IsVisible="{Binding IsWifiConnected}" IsEnabled="{Binding !IsForgetting}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Data="{DynamicResource Icon.Trash}" Width="13" Height="13" />
+                <TextBlock Text="{x:Static vm:WifiStrings.Forget}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+
+          <WrapPanel Grid.Row="1" ItemSpacing="10" LineSpacing="10" Margin="0,20,0,0" IsVisible="{Binding IsWifiConnected}">
+            <Border Classes="fact">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.LabelIp}" />
+                <SelectableTextBlock Text="{Binding IpText}" Classes="mono" FontSize="15" />
+              </StackPanel>
+            </Border>
+            <Border Classes="fact">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.LabelSignal}" />
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <vm:SignalBars Level="{Binding SignalLevel}" Foreground="{DynamicResource Brush.TextPrimary}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding SignalText}" FontSize="15" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="fact">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.LabelSecurity}" />
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <PathIcon Data="{DynamicResource Icon.Lock}" Width="13" Height="13" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding SecurityText}" FontSize="15" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="fact" IsVisible="{Binding IsAdvanced}">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.LabelIpMethod}" />
+                <TextBlock Text="{Binding IpMethodText}" FontSize="15" />
+              </StackPanel>
+            </Border>
+            <Border Classes="fact" IsVisible="{Binding IsAdvanced}">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.LabelChannel}" />
+                <TextBlock Text="{Binding ChannelText}" Classes="mono" FontSize="15" />
+              </StackPanel>
+            </Border>
+            <Border Classes="fact" IsVisible="{Binding IsAdvanced}">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.LabelBssid}" />
+                <SelectableTextBlock Text="{Binding BssidText}" Classes="mono" FontSize="15" />
+              </StackPanel>
+            </Border>
+          </WrapPanel>
+        </Grid>
+      </Border>
+
+      <!-- Networks -->
+      <StackPanel Spacing="10" IsVisible="{Binding IsConnected}">
+        <c:SectionHeader Title="{x:Static vm:WifiStrings.NetworksTitle}" Description="{x:Static vm:WifiStrings.NetworksHelp}">
+          <Button Classes="ghost small" Command="{Binding RefreshCommand}" IsVisible="{Binding ShowScanList}" IsEnabled="{Binding !IsScanning}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{DynamicResource Icon.Refresh}" Width="13" Height="13" />
+              <TextBlock Text="{x:Static vm:WifiStrings.Refresh}" />
+            </StackPanel>
+          </Button>
+        </c:SectionHeader>
+
+        <Border Classes="card" Padding="22,20" IsVisible="{Binding ShowScanBlocked}">
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+            <Border Classes="iconbadge"><PathIcon Data="{DynamicResource Icon.Search}" Width="18" Height="18" /></Border>
+            <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="3" VerticalAlignment="Center">
+              <TextBlock Text="{x:Static vm:WifiStrings.ScanWhileConnectedTitle}" FontWeight="SemiBold" FontSize="14.5" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ScanBlockedText}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Row="1" Grid.Column="1" Margin="14,14,0,0" HorizontalAlignment="Left" Content="{x:Static vm:WifiStrings.ScanWhileConnectedAction}"
+                    Command="{Binding LeaveAndScanCommand}" IsEnabled="{Binding !IsForgetting}" />
+          </Grid>
+        </Border>
+
+        <Border Classes="list" IsVisible="{Binding ShowScanList}">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="18,16" IsVisible="{Binding IsScanning}">
+              <c:Spinner Width="18" Height="18" />
+              <TextBlock Text="{x:Static vm:WifiStrings.Scanning}" Classes="caption" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{x:Static vm:WifiStrings.NoNetworks}" Classes="caption" Margin="18,16" TextWrapping="Wrap" IsVisible="{Binding ShowEmpty}" />
+            <TextBlock Text="{Binding ScanError}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" Margin="18,16" TextWrapping="Wrap"
+                       IsVisible="{Binding ScanError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ItemsControl ItemsSource="{Binding Networks}" IsVisible="{Binding !IsScanning}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:WifiNetworkItem">
+                  <Button Classes="row" Command="{Binding Owner.JoinCommand}" CommandParameter="{Binding}" IsEnabled="{Binding IsSupported}">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                      <Border Classes="rowicon">
+                        <vm:SignalBars Level="{Binding Level}" Foreground="{DynamicResource Brush.TextPrimary}" />
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="14,0" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Ssid}" FontSize="14.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding SecurityText}" Classes="caption" />
+                      </StackPanel>
+                      <PathIcon Grid.Column="2" Data="{DynamicResource Icon.Lock}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextTertiary}"
+                                IsVisible="{Binding IsSecured}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                      <PathIcon Grid.Column="3" Data="{DynamicResource Icon.ChevronRight}" Width="15" Height="15" Foreground="{DynamicResource Brush.TextTertiary}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Classes="divider" Margin="16,2" />
+            <Button Classes="row" Command="{Binding JoinHiddenCommand}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="rowicon"><PathIcon Data="{DynamicResource Icon.WifiAdd}" Width="18" Height="18" /></Border>
+                <StackPanel Grid.Column="1" Margin="14,0" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static vm:WifiStrings.OtherNetwork}" FontSize="14.5" FontWeight="Medium" />
+                  <TextBlock Text="{x:Static vm:WifiStrings.OtherNetworkHelp}" Classes="caption" />
+                </StackPanel>
+                <PathIcon Grid.Column="2" Data="{DynamicResource Icon.ChevronRight}" Width="15" Height="15" Foreground="{DynamicResource Brush.TextTertiary}" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+
+  <UserControl.Styles>
+    <Style Selector="Border.bigbadge">
+      <Setter Property="Width" Value="56" />
+      <Setter Property="Height" Value="56" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.bigbadge.on">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    </Style>
+    <Style Selector="Border.bigbadge.on PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Border.fact">
+      <Setter Property="Background" Value="#12FFFFFF" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="16,11" />
+      <Setter Property="MinWidth" Value="150" />
+    </Style>
+    <Style Selector="Border.rowicon">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.row:pointerover">
+      <Setter Property="Background" Value="#0FFFFFFF" />
+    </Style>
+    <Style Selector="Button.row:pressed">
+      <Setter Property="Background" Value="#18FFFFFF" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

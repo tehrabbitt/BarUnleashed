@@ -1,0 +1,89 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.About"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:app="using:BarUnleashed.App"
+             x:Class="BarUnleashed.App.Pages.About.AboutPageView"
+             x:DataType="vm:AboutPageViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Classes="page narrow">
+      <!-- identity -->
+      <Border Classes="card hero" Padding="28" Margin="0,16,0,0">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Width="84" Height="84" CornerRadius="24" Background="#1FFFFFFF" VerticalAlignment="Top">
+            <Image Source="/Assets/Icons/app-256.png" Width="64" Height="64" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="22,0,0,0" Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="{Binding AppName}" Classes="h1" />
+            </StackPanel>
+            <TextBlock Text="{Binding Subtitle}" Classes="body" />
+            <TextBlock Text="{x:Static app:Strings.ByRabbitLabs}" Classes="purple" FontWeight="SemiBold" FontSize="14" />
+            <Border Classes="disclaimer" Margin="0,10,0,0">
+              <TextBlock Text="{Binding Disclaimer}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource Brush.TextSecondary}" />
+            </Border>
+          </StackPanel>
+          <Image Grid.Column="2" Source="/Assets/Brand/rabbit-labs-logo.png" Height="112" Margin="20,0,4,0"
+                 VerticalAlignment="Top" RenderOptions.BitmapInterpolationMode="HighQuality"
+                 ToolTip.Tip="{x:Static app:Strings.ByRabbitLabs}" />
+        </Grid>
+      </Border>
+
+      <!-- device -->
+      <c:SectionHeader Title="{x:Static app:Strings.AboutDevice}">
+        <Button Classes="small ghost" Command="{Binding CopyDetailsCommand}" IsVisible="{Binding HasDevice}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{DynamicResource Icon.Copy}" Width="14" Height="14" />
+            <TextBlock Text="{x:Static app:Strings.AboutCopy}" />
+          </StackPanel>
+        </Button>
+      </c:SectionHeader>
+      <Border Classes="list" IsVisible="{Binding HasDevice}">
+        <ItemsControl ItemsSource="{Binding DeviceRows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:InfoRow">
+              <Grid ColumnDefinitions="200,*" Margin="16,11" >
+                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Brush.TextTertiary}" FontSize="13.5" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13.5" Classes.mono="{Binding Mono}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+      <Border Classes="card" IsVisible="{Binding !HasDevice}">
+        <TextBlock Text="{x:Static app:Strings.AboutNoDevice}" Classes="body" />
+      </Border>
+
+      <!-- app -->
+      <c:SectionHeader Title="{x:Static app:Strings.AboutApp}" />
+      <Border Classes="list">
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding AppRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InfoRow">
+                <Grid ColumnDefinitions="200,*" Margin="16,11">
+                  <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Brush.TextTertiary}" FontSize="13.5" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13.5" Classes.mono="{Binding Mono}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border Classes="divider" Margin="16,6" />
+          <c:SettingRow Icon="{DynamicResource Icon.Document}" Title="{x:Static app:Strings.AboutNotices}" Description="{x:Static app:Strings.AboutNoticesText}"
+                        ShowChevron="True" Command="{Binding ShowNoticesCommand}" />
+          <c:SettingRow Icon="{DynamicResource Icon.Lock}" Title="{x:Static app:Strings.AboutLicenceView}" Description="{x:Static app:Strings.AboutLicenceViewText}"
+                        ShowChevron="True" Command="{Binding ShowLicenceCommand}" />
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{x:Static app:Strings.AboutTelemetry}" Classes="caption" TextWrapping="Wrap" Margin="4,0" />
+    </StackPanel>
+  </ScrollViewer>
+  <UserControl.Styles>
+    <Style Selector="Border.disclaimer">
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="12,9" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

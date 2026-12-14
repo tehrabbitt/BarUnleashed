@@ -1,0 +1,1503 @@
+[
+ {
+  "method": "GET",
+  "path": "/api/version",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "VersionInfo {api_semver:string \"MAJOR.MINOR.PATCH\"}",
+  "contentType": "application/json",
+  "auth": "none",
+  "localOnly": false,
+  "minApiSemver": "0.3.0 INFERRED",
+  "firmwareRef": "applications/services/web_server/http_api/api_root.c:145",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSystemApiImpl.kt:23",
+   "busylib-ts/src/BusyBar/scopes/system/functions.ts:25"
+  ],
+  "notes": "Always allowed, even when Wi-Fi access is disabled. Not subject to the X-API-Sem-Ver check."
+ },
+ {
+  "method": "GET",
+  "path": "/api/transport",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "NetworkInterfaceInfo {type:\"usb\"|\"wifi\"}",
+  "contentType": "application/json",
+  "auth": "none",
+  "localOnly": false,
+  "minApiSemver": "18.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_root.c:147",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/system/functions.ts:103",
+   "busylib-py/src/busylib/client/firmware.py:94"
+  ],
+  "notes": "Reports \"wifi\" only when the TCP connection arrived on the Wi-Fi interface. A request tunnelled over BLE or cloud arrives on loopback and is reported as \"usb\"."
+ },
+ {
+  "method": "GET",
+  "path": "/api/access",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "HttpAccessInfo {mode:\"disabled\"|\"enabled\"|\"key\", key_valid:boolean}",
+  "contentType": "application/json",
+  "auth": "none",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_root.c:883",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/settings/functions.ts:25"
+  ],
+  "notes": "Always allowed. Tells a LAN client whether it needs a key."
+ },
+ {
+  "method": "POST",
+  "path": "/api/access",
+  "query": {
+   "mode": "required: disabled|enabled|key",
+   "key": "required when mode=key: ^[A-Za-z0-9]{4,32}$"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_root.c:887",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/settings/functions.ts:52"
+  ],
+  "notes": "Parameters are in the query string, not the body. 400 {error:\"Bad Request\"} on any validation failure. A key supplied with mode disabled/enabled is still stored."
+ },
+ {
+  "method": "GET",
+  "path": "/api/access/tokens",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AccessTokensInfo {tokens:[AccessToken{short_id:string(8), display_id:string(15), name:string, created_at:string(ms), last_used_at:string(ms)}]}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "27.5.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_root.c:664",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/settings/functions.ts:118",
+   "busylib-py/src/busylib/client/access.py:38"
+  ],
+  "notes": "Full token value is never listed."
+ },
+ {
+  "method": "POST",
+  "path": "/api/access/tokens",
+  "query": null,
+  "requestSchema": "AccessTokensCreateRequest {name:string}",
+  "responseSchema": "AccessToken incl. token:string(32), shown once",
+  "contentType": "application/json",
+  "auth": "standard, but 403 when the caller authenticated with a minted token",
+  "localOnly": false,
+  "minApiSemver": "27.5.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_root.c:666",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/settings/functions.ts:141",
+   "busylib-py/src/busylib/client/access.py:57"
+  ],
+  "notes": "400 when name missing."
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/access/tokens",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard, but 403 when the caller authenticated with a minted token",
+  "localOnly": false,
+  "minApiSemver": "27.5.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_root.c:632",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/settings/functions.ts:159",
+   "busylib-py/src/busylib/client/access.py:77"
+  ],
+  "notes": "Revokes all tokens."
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/access/tokens/{short_id}",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard; a minted token may revoke only itself (403 otherwise)",
+  "localOnly": false,
+  "minApiSemver": "27.5.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_root.c:645",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/settings/functions.ts:180",
+   "busylib-py/src/busylib/client/access.py:93"
+  ],
+  "notes": "404 {error:\"Not Found\"} for unknown id."
+ },
+ {
+  "method": "GET",
+  "path": "/api/name",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "NameInfo {name:string}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "0.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_name.c:45",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSettingsApiImpl.kt:30",
+   "busylib-ts/src/BusyBar/scopes/settings/functions.ts:80",
+   "busylib-py/src/busylib/client/firmware.py:197"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/name",
+  "query": null,
+  "requestSchema": "NameInfo {name:string 1..20 chars}; no other properties allowed",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "0.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_name.c:57",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSettingsApiImpl.kt:37",
+   "busylib-ts/src/BusyBar/scopes/settings/functions.ts:97",
+   "busylib-py/src/busylib/client/firmware.py:210"
+  ],
+  "notes": "400 with error one of: \"Bad Request\", \"Name is empty\", \"Name is too long\", \"Name contains disallowed character\", \"Name consists of only spaces\". Renames the mDNS host too."
+ },
+ {
+  "method": "GET",
+  "path": "/api/status",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "Status {device:StatusDevice, firmware:StatusFirmware, system:StatusSystem, power:StatusPower}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_status.c:214",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSystemApiImpl.kt:29",
+   "busylib-ts/src/BusyBar/scopes/system/functions.ts:38"
+  ],
+  "notes": "503 {error:\"Failed to get status\"}."
+ },
+ {
+  "method": "GET",
+  "path": "/api/status/device",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "StatusDevice {serial_number:hex string, usb_mac, wifi_mac?, ble_mac?, otp_valid:boolean, otp_model?, otp_timestamp?, firmware_security:\"secure\"|\"insecure\"|\"other\"|\"unknown\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "11.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_status.c:52",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSystemApiImpl.kt:35",
+   "busylib-kmp/components/bridge/lanmonitor/impl/src/commonMain/kotlin/net/flipper/bridge/lanmonitor/impl/utils/DeviceMetaInfoRequesterImpl.kt:25",
+   "busylib-ts/src/BusyBar/scopes/system/functions.ts:77",
+   "busylib-py/src/busylib/client/firmware.py:115"
+  ],
+  "notes": "serial_number is the hardware id used by the vendor library to recognise a device."
+ },
+ {
+  "method": "GET",
+  "path": "/api/status/firmware",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "StatusFirmware {version, target:int, branch, build_date, commit_hash, intercom_version, nwp_version?, matter_version}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "11.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_status.c:100",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSystemApiImpl.kt:45",
+   "busylib-ts/src/BusyBar/scopes/system/functions.ts:90",
+   "busylib-py/src/busylib/client/firmware.py:128"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/status/system",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "StatusSystem {api_semver, uptime:\"DDd HHh MMm SSs\", boot_time:int(s), auto_update_enabled:boolean}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_status.c:134",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSystemApiImpl.kt:51",
+   "busylib-ts/src/BusyBar/scopes/system/functions.ts:51"
+  ],
+  "notes": "The hours field of uptime is total hours, not hours modulo 24 (firmware quirk)."
+ },
+ {
+  "method": "GET",
+  "path": "/api/status/power",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "StatusPower {state:\"discharging\"|\"charging\"|\"charged\", battery_charge:int %, battery_voltage:int mV, battery_current:int mA, usb_voltage:int mV}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_status.c:165",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSystemApiImpl.kt:57",
+   "busylib-ts/src/BusyBar/scopes/system/functions.ts:64"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/status/ws",
+  "query": {
+   "x-api-token": "optional, same value as the X-API-Token header",
+   "x-api-sem-ver": "optional"
+  },
+  "requestSchema": "WebSocket upgrade; then text frames {\"enable\":true|false} and {\"send\":\"all\"}",
+  "responseSchema": "binary frames: protobuf BSB_State.State",
+  "contentType": null,
+  "auth": "standard (token and version go in the query string for WebSocket)",
+  "localOnly": true,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_status_streaming.c:324",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/transport/tcp/lan/impl/src/commonMain/kotlin/net/flipper/bridge/connection/transport/tcp/lan/impl/streaming/FLanStreamingApiImpl.kt:49",
+   "busylib-ts/src/StateStream/classes/LocalStateStream.ts:45"
+  ],
+  "notes": "Max 4 clients. See 03-realtime-and-ble.md."
+ },
+ {
+  "method": "POST",
+  "path": "/api/log_dump",
+  "query": {
+   "filename": "optional ^[a-zA-Z0-9_-]+$ (max 63)"
+  },
+  "requestSchema": null,
+  "responseSchema": "{result:\"OK\", path:string}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "25.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_log.c:21",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/system/functions.ts:118",
+   "busylib-py/src/busylib/client/firmware.py:155"
+  ],
+  "notes": "Writes /ext/<filename>.txt or the default /ext/log.txt. 400 invalid name, 508 dump failure."
+ },
+ {
+  "method": "GET",
+  "path": "/api/time",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "TimestampInfo {timestamp: ISO 8601 with offset}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "0.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_time.c:42",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/time/functions.ts:16",
+   "busylib-py/src/busylib/client/firmware.py:228"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/time/timestamp",
+  "query": {
+   "timestamp": "required ISO 8601 with zone, e.g. 2025-10-02T14:30:45Z"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "0.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_time.c:65",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/time/functions.ts:37",
+   "busylib-py/src/busylib/client/time.py:44"
+  ],
+  "notes": "Sets the RTC. Timer snapshot timestamps are compared with this clock."
+ },
+ {
+  "method": "GET",
+  "path": "/api/time/timezone",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "TimezoneInfo {name, offset:\"+HH:MM\", abbr}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "0.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_time.c:137",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcTimeZoneApiImpl.kt:26",
+   "busylib-ts/src/BusyBar/scopes/time/functions.ts:55",
+   "busylib-py/src/busylib/client/time.py:18"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/time/timezone",
+  "query": {
+   "timezone": "required name from tzlist"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "0.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_time.c:111",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcTimeZoneApiImpl.kt:33",
+   "busylib-ts/src/BusyBar/scopes/time/functions.ts:76",
+   "busylib-py/src/busylib/client/time.py:58"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/time/tzlist",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "TimezoneListResponse {list:[TimezoneInfo]}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "11.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_time.c:187",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcTimeZoneApiImpl.kt:41",
+   "busylib-ts/src/BusyBar/scopes/time/functions.ts:94",
+   "busylib-py/src/busylib/client/time.py:31"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/display/brightness",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "DisplayBrightnessInfo {value:string \"auto\" or \"0\"..\"100\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_display.c:1080",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSettingsApiImpl.kt:50",
+   "busylib-ts/src/BusyBar/scopes/display/functions.ts:123"
+  ],
+  "notes": "value is always a string."
+ },
+ {
+  "method": "POST",
+  "path": "/api/display/brightness",
+  "query": {
+   "value": "required: auto or 0..100"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_display.c:1100",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSettingsApiImpl.kt:57",
+   "busylib-ts/src/BusyBar/scopes/display/functions.ts:161"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/audio/volume",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AudioVolumeInfo {volume:int 0..100}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_audio.c:218",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSettingsApiImpl.kt:66",
+   "busylib-ts/src/BusyBar/scopes/audio/functions.ts:55"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/audio/volume",
+  "query": {
+   "volume": "required int 0..100",
+   "silent": "optional 0|1 (1 = do not play the volume-change sound)"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_audio.c:231",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcSettingsApiImpl.kt:73",
+   "busylib-ts/src/BusyBar/scopes/audio/functions.ts:76"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/audio/play",
+  "query": null,
+  "requestSchema": "PlayAudio {application_name:string, exactly one of path:string | stock_path:\"shared/<file>\"}",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_audio.c:107",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/audio/functions.ts:23"
+  ],
+  "notes": "File must be raw PCM: mono, 44100 Hz, 16 bit LE, no header (.snd). 404 {error:\"Failed to play audio\"}."
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/audio/play",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_audio.c:69",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/audio/functions.ts:42"
+  ],
+  "notes": "410 when nothing is playing, 503 on stop timeout (30 s). Response closes the connection."
+ },
+ {
+  "method": "POST",
+  "path": "/api/assets/upload",
+  "query": {
+   "application_name": "required ^[a-zA-Z0-9._-]+$ (max 63)",
+   "file": "required relative path ^[a-zA-Z0-9._/-]+$ (1..64)"
+  },
+  "requestSchema": "raw bytes",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/octet-stream (request)",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_assets.c:138",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcAssetsApiImpl.kt:31",
+   "busylib-ts/src/BusyBar/scopes/assets/functions.ts:22"
+  ],
+  "notes": "Stored at /ext/user_assets/<application_name>/<file>. Content-Length is mandatory. Reply carries Connection: close."
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/assets/upload",
+  "query": {
+   "application_name": "required"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_assets.c:162",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/assets/functions.ts:51"
+  ],
+  "notes": "Deletes the whole /ext/user_assets/<application_name> directory."
+ },
+ {
+  "method": "POST",
+  "path": "/api/display/draw",
+  "query": null,
+  "requestSchema": "DisplayElements {application_name, priority?:1..100 (default 50), led_notification_color?:\"#RRGGBBAA\", elements:[1..100 of Text|Image|Animation|Countdown|Rectangle|XpmBitmap]}",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_display.c:862",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcAssetsApiImpl.kt:44",
+   "busylib-ts/src/BusyBar/scopes/display/functions.ts:30"
+  ],
+  "notes": "409 {error:\"Not drawn due to low priority\"}. 400 carries a field-level message such as \"elements[0].font value is invalid\"."
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/display/draw",
+  "query": {
+   "application_name": "optional (exactly one of query or body)"
+  },
+  "requestSchema": "optional DeletionParameters {application_name?, element_ids?:[string]}",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_display.c:964",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcAssetsApiImpl.kt:63",
+   "busylib-ts/src/BusyBar/scopes/display/functions.ts:52"
+  ],
+  "notes": "409 when a higher-priority app holds the display. 400 for unknown ids or when the application is not currently drawing."
+ },
+ {
+  "method": "GET",
+  "path": "/api/screen",
+  "query": {
+   "display": "required 0 (front) | 1 (back)"
+  },
+  "requestSchema": null,
+  "responseSchema": "base64 text of the raw frame buffer (NOT a BMP file)",
+  "contentType": "image/bmp (mislabelled)",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_streaming.c:10",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcStreamingApiImpl.kt:21",
+   "busylib-ts/src/BusyBar/scopes/display/functions.ts:79"
+  ],
+  "notes": "Front: 72x16, 3 bytes per pixel in B,G,R order, 3456 bytes. Back: 160x80, 4 bit grey packed 2 pixels per byte, 6400 bytes."
+ },
+ {
+  "method": "POST",
+  "path": "/api/input",
+  "query": {
+   "key": "required: up|down|ok|back|start|busy|custom|off|apps|settings"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_input.c:26",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/input/functions.ts:20"
+  ],
+  "notes": "Emulates one press and release."
+ },
+ {
+  "method": "GET",
+  "path": "/api/busy/snapshot",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "BusySnapshot {snapshot:{type:\"NOT_STARTED\"|\"INFINITE\"|\"SIMPLE\"|\"INTERVAL\", ...type fields, busy_bar_settings:BusyBarSettings}, snapshot_timestamp_ms:int}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "4.1.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_busy.c:28",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcBusyApiImpl.kt:24",
+   "busylib-ts/src/BusyBar/scopes/busy/functions.ts:18",
+   "busylib-py/src/busylib/client/busy.py:18"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/api/busy/snapshot",
+  "query": null,
+  "requestSchema": "BusySnapshot",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "4.1.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_busy.c:43",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcBusyApiImpl.kt:30",
+   "busylib-ts/src/BusyBar/scopes/busy/functions.ts:40",
+   "busylib-py/src/busylib/client/busy.py:31"
+  ],
+  "notes": "Returns 200 even when the snapshot is silently ignored because snapshot_timestamp_ms is not newer than the last known one. 400 {error:\"Failed to parse snapshot\"} for invalid data or a timestamp more than 60 s ahead of the device clock."
+ },
+ {
+  "method": "GET",
+  "path": "/api/busy/profiles/{slot}",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "BusyProfile {sort_order:int, title:string, id:uuid, timer_settings:Infinite|Simple|Interval, busy_bar_settings, profile_timestamp_ms:int}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "11.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_busy.c:86",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcBusyApiImpl.kt:40",
+   "busylib-ts/src/BusyBar/scopes/busy/functions.ts:62",
+   "busylib-py/src/busylib/client/busy.py:49"
+  ],
+  "notes": "slot = busy | custom. 400 {error:\"Invalid profile slot name\"}."
+ },
+ {
+  "method": "PUT",
+  "path": "/api/busy/profiles/{slot}",
+  "query": null,
+  "requestSchema": "BusyProfile",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "11.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_busy.c:110",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcBusyApiImpl.kt:50",
+   "busylib-ts/src/BusyBar/scopes/busy/functions.ts:90",
+   "busylib-py/src/busylib/client/busy.py:62"
+  ],
+  "notes": "Same last-writer-wins timestamp rule as snapshots; stale profiles are ignored with 200."
+ },
+ {
+  "method": "GET",
+  "path": "/api/wifi/status",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "StatusResponse {state:\"unknown\"|\"disconnected\"|\"connected\"|\"connecting\"|\"disconnecting\"|\"reconnecting\", ssid?, bssid?, channel?, rssi?, security?, ip_config?:{ip_method, ip_type, address}}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_wifi.c:442",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcWifiApiImpl.kt:75",
+   "busylib-ts/src/BusyBar/scopes/wifi/functions.ts:16"
+  ],
+  "notes": "503 when the Wi-Fi service is not available."
+ },
+ {
+  "method": "GET",
+  "path": "/api/wifi/networks",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "NetworkResponse {count:int, networks:[{ssid, security, rssi:int}]} (max 20)",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": true,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_wifi.c:146",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcWifiApiImpl.kt:31",
+   "busylib-ts/src/BusyBar/scopes/wifi/functions.ts:70"
+  ],
+  "notes": "400 {error:\"Scan not possible when connected\"}. Blocked through the cloud proxy."
+ },
+ {
+  "method": "POST",
+  "path": "/api/wifi/connect",
+  "query": null,
+  "requestSchema": "ConnectRequestConfig {ssid, password, security:\"Open\"|\"WPA\"|\"WPA2\"|\"WEP\"|\"WPA/WPA2\"|\"WPA3\"|\"WPA2/WPA3\", ip_config:{ip_method:\"dhcp\"|\"static\", address?, mask?, gateway?}}",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": true,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_wifi.c:354",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcWifiApiImpl.kt:39",
+   "busylib-ts/src/BusyBar/scopes/wifi/functions.ts:36"
+  ],
+  "notes": "All four top-level keys are required by the handler (the OpenAPI schema marks none as required). 400 with messages such as \"Authentication failed\", \"Access point not found\", \"Already connected\", \"Key <k> is missing\". The call blocks until the attempt finishes."
+ },
+ {
+  "method": "POST",
+  "path": "/api/wifi/disconnect",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": true,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_wifi.c:397",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcWifiApiImpl.kt:58",
+   "busylib-ts/src/BusyBar/scopes/wifi/functions.ts:57"
+  ],
+  "notes": "Disconnects AND forgets the stored network."
+ },
+ {
+  "method": "GET",
+  "path": "/api/ble/status",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "BleStatusResponse {status:\"reset\"|\"initialization\"|\"disabled\"|\"enabled\"|\"connectable\"|\"connected\", address?:string}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "0.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_ble.c:73",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcBleApiImpl.kt:21",
+   "busylib-ts/src/BusyBar/scopes/ble/functions.ts:55",
+   "busylib-py/src/busylib/client/ble.py:28"
+  ],
+  "notes": "When the service is in its error state the reply is 503 {error:\"internal error\"}, not a 200 with status \"internal error\"."
+ },
+ {
+  "method": "POST",
+  "path": "/api/ble/enable",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_ble.c:21",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/ble/functions.ts:16"
+  ],
+  "notes": "503 {error:\"Unable to start BLE\"}."
+ },
+ {
+  "method": "POST",
+  "path": "/api/ble/disable",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_ble.c:47",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/ble/functions.ts:29"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/ble/pairing",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "1.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_ble.c:121",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/ble/functions.ts:42",
+   "busylib-py/src/busylib/client/ble.py:38"
+  ],
+  "notes": "Forgets the single bonded central."
+ },
+ {
+  "method": "GET",
+  "path": "/api/smart_home/pairing",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SmartHomePairingInfo {fabric_count:int, latest_pairing_status:{value:\"never_started\"|\"started\"|\"completed_successfully\"|\"failed\", timestamp?:int(s)}}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "18.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_smart_home.c:30",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcMatterApiImpl.kt:37",
+   "busylib-ts/src/BusyBar/scopes/smartHome/functions.ts:16",
+   "busylib-py/src/busylib/client/smart_home.py:19"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/smart_home/pairing",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SmartHomePairingPayload {available_until:string(ms), qr_code:string, manual_code:string}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "18.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_smart_home.c:75",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcMatterApiImpl.kt:24",
+   "busylib-ts/src/BusyBar/scopes/smartHome/functions.ts:29",
+   "busylib-py/src/busylib/client/smart_home.py:32"
+  ],
+  "notes": "Opens the Matter commissioning window."
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/smart_home/pairing",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "18.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_smart_home.c:117",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcMatterApiImpl.kt:30",
+   "busylib-ts/src/BusyBar/scopes/smartHome/functions.ts:42",
+   "busylib-py/src/busylib/client/smart_home.py:45"
+  ],
+  "notes": "Erases all fabrics; the device reboots."
+ },
+ {
+  "method": "GET",
+  "path": "/api/smart_home/switch",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SmartHomeSwitchState {state:boolean}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "18.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_smart_home.c:140",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/smartHome/functions.ts:55",
+   "busylib-py/src/busylib/client/smart_home.py:58"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/smart_home/switch",
+  "query": null,
+  "requestSchema": "SmartHomeSwitchState {state?:boolean, startup?:\"off\"|\"on\"|\"toggle\"|\"last\"}",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "18.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_smart_home.c:157",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/smartHome/functions.ts:75",
+   "busylib-py/src/busylib/client/smart_home.py:71"
+  ],
+  "notes": "400 when neither field is valid."
+ },
+ {
+  "method": "GET",
+  "path": "/api/storage/list",
+  "query": {
+   "path": "required, must start with /ext"
+  },
+  "requestSchema": null,
+  "responseSchema": "StorageList {list:[{type:\"file\"|\"dir\", name, size? (files only)}]}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_storage.c:363",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcStorageApiImpl.kt:45",
+   "busylib-ts/src/BusyBar/scopes/storage/functions.ts:98"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/storage/read",
+  "query": {
+   "path": "required"
+  },
+  "requestSchema": null,
+  "responseSchema": "raw file bytes with Content-Disposition: attachment",
+  "contentType": "application/octet-stream",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_storage.c:160",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcStorageApiImpl.kt:37",
+   "busylib-ts/src/BusyBar/scopes/storage/functions.ts:68"
+  ],
+  "notes": "400 when the file does not exist."
+ },
+ {
+  "method": "POST",
+  "path": "/api/storage/write",
+  "query": {
+   "path": "required",
+   "append": "optional 0|1"
+  },
+  "requestSchema": "raw bytes",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/octet-stream (request)",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_storage.c:109",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcStorageApiImpl.kt:27",
+   "busylib-ts/src/BusyBar/scopes/storage/functions.ts:37"
+  ],
+  "notes": "Creates parent directories. Content-Length is mandatory. No size limit is enforced by this handler (the documented 413 is not implemented)."
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/storage/remove",
+  "query": {
+   "path": "required"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_storage.c:228",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcStorageApiImpl.kt:61",
+   "busylib-ts/src/BusyBar/scopes/storage/functions.ts:122"
+  ],
+  "notes": "Recursive: removes directories with their content."
+ },
+ {
+  "method": "POST",
+  "path": "/api/storage/mkdir",
+  "query": {
+   "path": "required"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_storage.c:434",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcStorageApiImpl.kt:53",
+   "busylib-ts/src/BusyBar/scopes/storage/functions.ts:150"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/storage/rename",
+  "query": {
+   "path": "required",
+   "new_path": "required"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "11.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_storage.c:440",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcStorageApiImpl.kt:72",
+   "busylib-ts/src/BusyBar/scopes/storage/functions.ts:188",
+   "busylib-py/src/busylib/client/storage.py:103"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/storage/status",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "StorageStatus {used_bytes, free_bytes, total_bytes}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "0.3.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_storage.c:378",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/storage/functions.ts:170",
+   "busylib-py/src/busylib/client/storage.py:123"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/update",
+  "query": null,
+  "requestSchema": "raw bytes of the update bundle (tar, gzip auto-detected), max 100 MiB",
+  "responseSchema": "{result:\"OK\", message:\"Update accepted. System will reboot.\"}",
+  "contentType": "application/octet-stream (request)",
+  "auth": "standard",
+  "localOnly": true,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_update.c:320",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcUpdaterApiImpl.kt:104",
+   "busylib-ts/src/BusyBar/scopes/update/functions.ts:32"
+  ],
+  "notes": "400 with \"Update not allowed: Battery level too low\" when charge is under 40 %. Content-Length is mandatory; 5 s idle timeout. The device reboots, so the connection may drop before the reply is read."
+ },
+ {
+  "method": "POST",
+  "path": "/api/update/check",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "4.1.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_update.c:412",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcUpdaterApiImpl.kt:39",
+   "busylib-ts/src/BusyBar/scopes/update/functions.ts:51",
+   "busylib-py/src/busylib/client/updater.py:30"
+  ],
+  "notes": "Asynchronous. 409 busy, 503 other failure. The device contacts update.busy.app itself over Wi-Fi."
+ },
+ {
+  "method": "GET",
+  "path": "/api/update/status",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "UpdateStatus {install:{is_allowed, event, action, status, detail, download:{speed_bytes_per_sec, received_bytes, total_bytes}}, check:{available_version, event, status}}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "4.1.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_update.c:634",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcUpdaterApiImpl.kt:71",
+   "busylib-ts/src/BusyBar/scopes/update/functions.ts:64",
+   "busylib-py/src/busylib/client/updater.py:43"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/update/changelog",
+  "query": {
+   "version": "required, must equal the available version"
+  },
+  "requestSchema": null,
+  "responseSchema": "{changelog:string}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "4.1.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_update.c:455",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcUpdaterApiImpl.kt:78",
+   "busylib-ts/src/BusyBar/scopes/update/functions.ts:85",
+   "busylib-py/src/busylib/client/updater.py:56"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/update/install",
+  "query": {
+   "version": "required, must equal the available version"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "4.1.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_update.c:528",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcUpdaterApiImpl.kt:86",
+   "busylib-ts/src/BusyBar/scopes/update/functions.ts:109",
+   "busylib-py/src/busylib/client/updater.py:73"
+  ],
+  "notes": "Device downloads and installs by itself. Errors carry error_code: version_missing, not_available, version_mismatch (400), busy (409), battery_low (503)."
+ },
+ {
+  "method": "POST",
+  "path": "/api/update/abort_download",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "4.1.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_update.c:737",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcUpdaterApiImpl.kt:94",
+   "busylib-ts/src/BusyBar/scopes/update/functions.ts:129",
+   "busylib-py/src/busylib/client/updater.py:90"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/update/autoupdate",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AutoupdateSettings {is_enabled:boolean, interval_start:\"HH:MM\", interval_end:\"HH:MM\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "11.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_update.c:777",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcUpdaterApiImpl.kt:63",
+   "busylib-ts/src/BusyBar/scopes/update/functions.ts:142",
+   "busylib-py/src/busylib/client/updater.py:103"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/update/autoupdate",
+  "query": null,
+  "requestSchema": "AutoupdateSettings, all fields optional",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "11.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_update.c:810",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/exposed/FRpcUpdaterApiImpl.kt:54",
+   "busylib-ts/src/BusyBar/scopes/update/functions.ts:165",
+   "busylib-py/src/busylib/client/updater.py:116"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/account/info",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AccountInfo {linked:boolean, id?, email?, user_id?}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "4.1.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_account.c:33",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/critical/FRpcCriticalFeatureApiImpl.kt:49",
+   "busylib-ts/src/BusyBar/scopes/account/functions.ts:16",
+   "busylib-py/src/busylib/client/account.py:47"
+  ],
+  "notes": "Cloud account link state. Needed only to show \"linked to\" status."
+ },
+ {
+  "method": "GET",
+  "path": "/api/account/status",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AccountStatus {status:\"error\"|\"disconnected\"|\"connected\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "4.1.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_account.c:54",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/account/functions.ts:29",
+   "busylib-py/src/busylib/client/account.py:60"
+  ],
+  "notes": "MQTT (cloud) connection state."
+ },
+ {
+  "method": "POST",
+  "path": "/api/account/link",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AccountLink {code:string, expires_at:int(s)}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": true,
+  "minApiSemver": "1.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_account.c:157",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/critical/FRpcCriticalFeatureApiImpl.kt:59",
+   "busylib-ts/src/BusyBar/scopes/account/functions.ts:98",
+   "busylib-py/src/busylib/client/account.py:34"
+  ],
+  "notes": "400 {error:\"Already linked\"|\"Not connected\"}, 503 PIN timeout (3 s)."
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/account",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": true,
+  "minApiSemver": "1.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_account.c:208",
+  "clientRefs": [
+   "busylib-kmp/components/bridge/feature/rpc/impl/src/commonMain/kotlin/net/flipper/bridge/connection/feature/rpc/impl/critical/FRpcCriticalFeatureApiImpl.kt:79",
+   "busylib-ts/src/BusyBar/scopes/account/functions.ts:85",
+   "busylib-py/src/busylib/client/account.py:21"
+  ],
+  "notes": "Unlinks the device from the cloud account."
+ },
+ {
+  "method": "GET",
+  "path": "/api/account/backend",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AccountBackend {server_url, client_cert_type:\"default\"|\"custom\"|\"none\", ignore_server_cert:boolean}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "23.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_account.c:235",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/account/functions.ts:42",
+   "busylib-py/src/busylib/client/account.py:73"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/api/account/backend",
+  "query": null,
+  "requestSchema": "AccountBackend",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": true,
+  "minApiSemver": "23.0.0",
+  "firmwareRef": "applications/services/web_server/http_api/api_account.c:263",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/account/functions.ts:65",
+   "busylib-py/src/busylib/client/account.py:86"
+  ],
+  "notes": "Lets the owner point the device at a different MQTT broker."
+ },
+ {
+  "method": "GET",
+  "path": "/api/apps/list",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AppListResult {apps:[AppInfo{id,name,version,api_version,author,description,icon_path,is_debug}]}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:541",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/apps/functions.ts:98"
+  ],
+  "notes": "Reply carries Connection: close."
+ },
+ {
+  "method": "POST",
+  "path": "/api/apps/stage",
+  "query": null,
+  "requestSchema": "raw bytes of the app package (tar or tgz), max 100 MiB",
+  "responseSchema": "AppStageResult {result:\"OK\", install_key:int, staged:AppInfo, installed?:AppInfo}",
+  "contentType": "application/octet-stream (request)",
+  "auth": "standard",
+  "localOnly": true,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:301",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/apps/functions.ts:31"
+  ],
+  "notes": "On failure the body is {error, error_code} with error_code from the installer list (unpack_error, manifest_error, api_mismatch, ...)."
+ },
+ {
+  "method": "POST",
+  "path": "/api/apps/install",
+  "query": {
+   "install_key": "required integer from stage"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": true,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:388",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/apps/functions.ts:54"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/apps/launch",
+  "query": {
+   "app_id": "required"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:429",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/apps/functions.ts:115"
+  ],
+  "notes": "404 unknown, 409 API mismatch or low priority, 503 launch failure."
+ },
+ {
+  "method": "POST",
+  "path": "/api/apps/quit",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:489",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/apps/functions.ts:135"
+  ],
+  "notes": "409 when no app is running."
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/apps",
+  "query": {
+   "app_id": "required"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:597",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/apps/functions.ts:78"
+  ],
+  "notes": "Settings are kept. 409 \"Operations Queued\"."
+ },
+ {
+  "method": "GET",
+  "path": "/api/apps/settings",
+  "query": {
+   "app_id": "required"
+  },
+  "requestSchema": null,
+  "responseSchema": "AppSettingsDocument {version:int, values:object}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:649",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/apps/functions.ts:156"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "PUT",
+  "path": "/api/apps/settings",
+  "query": {
+   "app_id": "required"
+  },
+  "requestSchema": "AppSettingsDocument (every field present)",
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:669",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/apps/functions.ts:185"
+  ],
+  "notes": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/apps/settings",
+  "query": {
+   "app_id": "required"
+  },
+  "requestSchema": null,
+  "responseSchema": "SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": null,
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:688",
+  "clientRefs": [
+   "busylib-ts/src/BusyBar/scopes/apps/functions.ts:214"
+  ],
+  "notes": "Resets to schema defaults."
+ },
+ {
+  "method": "GET",
+  "path": "/api/apps/running",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AppRunningResult {app_id}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "newer than 27.14.0 INFERRED",
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:782",
+  "clientRefs": [],
+  "notes": "404 {error:\"App is not running\"}."
+ },
+ {
+  "method": "GET",
+  "path": "/api/apps/queue",
+  "query": null,
+  "requestSchema": null,
+  "responseSchema": "AppQueueGetResponse {result:[AppQueueItem{item_id, app_id, operation:{type, version?}, status:\"pending\"|\"in_progress\", detail?:{step, progress?}}]}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "newer than 27.14.0 INFERRED",
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:882",
+  "clientRefs": [],
+  "notes": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/apps/queue",
+  "query": null,
+  "requestSchema": "AppQueueAddRequest {operations:[1..100 of {app_id, operation:{type:\"install\", url, version?} | {type:\"remove\"}}]}",
+  "responseSchema": "202 AppQueueAddResponse {result:[{app_id, operation, item_id} | {app_id, operation, error}]}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "newer than 27.14.0 INFERRED",
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:1123",
+  "clientRefs": [],
+  "notes": "The device downloads the package from the URL itself (needs Wi-Fi). error may be any installer error code, not only the three in the OpenAPI enum."
+ },
+ {
+  "method": "POST",
+  "path": "/api/apps/queue/cancel",
+  "query": null,
+  "requestSchema": "{item_id:int} | {all:true}",
+  "responseSchema": "202 SuccessResponse {result:\"OK\"}",
+  "contentType": "application/json",
+  "auth": "standard",
+  "localOnly": false,
+  "minApiSemver": "newer than 27.14.0 INFERRED",
+  "firmwareRef": "applications/services/web_server/http_api/api_apps.c:1243",
+  "clientRefs": [],
+  "notes": "404 unknown item."
+ }
+]

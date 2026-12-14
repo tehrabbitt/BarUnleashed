@@ -1,0 +1,27 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="using:BarUnleashed.App.Services"
+             x:Class="BarUnleashed.App.App"
+             Name="BarUnleashed"
+             RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://BarUnleashed/Styles/Theme.axaml" />
+        <ResourceInclude Source="avares://BarUnleashed/Styles/Icons.axaml" />
+        <ResourceInclude Source="avares://BarUnleashed/Styles/Controls.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.DataTemplates>
+    <svc:ViewRegistry />
+  </Application.DataTemplates>
+
+  <Application.Styles>
+    <Fluent2Theme />
+    <StyleInclude Source="avares://BarUnleashed/Styles/Styles.axaml" />
+  </Application.Styles>
+</Application>

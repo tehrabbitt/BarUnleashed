@@ -1,0 +1,49 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="using:BarUnleashed.App.Services"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             xmlns:app="using:BarUnleashed.App"
+             x:Class="BarUnleashed.App.Shell.BannerHost"
+             x:DataType="svc:DialogService">
+  <ItemsControl ItemsSource="{Binding Banners}">
+    <ItemsControl.ItemsPanel>
+      <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="svc:BannerItem">
+        <Border Classes="banner" Classes.warning="{Binding Kind, Converter={x:Static shell:BannerConverters.IsWarning}}"
+                Classes.error="{Binding Kind, Converter={x:Static shell:BannerConverters.IsError}}"
+                Classes.accent="{Binding Kind, Converter={x:Static shell:BannerConverters.IsAccent}}"
+                Margin="0,4" CornerRadius="16" Padding="16,12">
+          <Border.Transitions>
+            <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.2" /></Transitions>
+          </Border.Transitions>
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <PathIcon Name="BannerIcon" Data="{Binding IconKey, Converter={x:Static shell:Converters.Icon}}" Width="20" Height="20" VerticalAlignment="Top" Margin="0,1,14,0" />
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Text}" FontSize="13" Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="small" Margin="12,0,0,0" VerticalAlignment="Center" Content="{Binding ActionText}"
+                    Command="{Binding ActionCommand}" IsVisible="{Binding HasAction}" />
+            <Button Grid.Column="3" Classes="icon ghost" Width="30" Height="30" Margin="6,0,0,0" VerticalAlignment="Center"
+                    Command="{Binding DismissCommand}" IsVisible="{Binding CanDismiss}" ToolTip.Tip="{x:Static app:Strings.Dismiss}">
+              <PathIcon Data="{DynamicResource Icon.Close}" Width="12" Height="12" />
+            </Button>
+          </Grid>
+        </Border>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+
+  <UserControl.Styles>
+    <Style Selector="Border.banner"><Setter Property="Background" Value="#1C1C1C" /></Style>
+    <Style Selector="Border.banner.warning"><Setter Property="Background" Value="#2A2112" /></Style>
+    <Style Selector="Border.banner.warning PathIcon#BannerIcon"><Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" /></Style>
+    <Style Selector="Border.banner.error"><Setter Property="Background" Value="#2C1414" /></Style>
+    <Style Selector="Border.banner.error PathIcon#BannerIcon"><Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" /></Style>
+    <Style Selector="Border.banner.accent"><Setter Property="Background" Value="#2B1A10" /></Style>
+    <Style Selector="Border.banner.accent PathIcon#BannerIcon"><Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" /></Style>
+  </UserControl.Styles>
+</UserControl>

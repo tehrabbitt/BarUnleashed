@@ -1,0 +1,45 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="using:BarUnleashed.App.Services"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             x:Class="BarUnleashed.App.Shell.ToastHost"
+             x:DataType="svc:DialogService">
+  <ItemsControl ItemsSource="{Binding Toasts}" Width="380">
+    <ItemsControl.ItemsPanel>
+      <ItemsPanelTemplate><StackPanel Spacing="10" VerticalAlignment="Bottom" /></ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="svc:ToastItem">
+        <Border Classes="toast" Classes.success="{Binding Kind, Converter={x:Static shell:BannerConverters.ToastSuccess}}"
+                Classes.warning="{Binding Kind, Converter={x:Static shell:BannerConverters.ToastWarning}}"
+                Classes.error="{Binding Kind, Converter={x:Static shell:BannerConverters.ToastError}}"
+                Background="#262626" CornerRadius="16" Padding="14,12" BoxShadow="0 10 30 0 #80000000">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <PathIcon Name="ToastIcon" Data="{Binding IconKey, Converter={x:Static shell:Converters.Icon}}" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" FontSize="13.5" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Classes="link small" Margin="12,0,0,0" Content="{Binding ActionText}" Command="{Binding ActionCommand}"
+                    IsVisible="{Binding HasAction}" VerticalAlignment="Center" />
+            <Button Grid.Column="3" Classes="icon ghost" Width="26" Height="26" Margin="8,0,0,0" Command="{Binding DismissCommand}" VerticalAlignment="Center">
+              <PathIcon Data="{DynamicResource Icon.Close}" Width="10" Height="10" />
+            </Button>
+          </Grid>
+        </Border>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+  <UserControl.Styles>
+    <Style Selector="Border.toast PathIcon#ToastIcon"><Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" /></Style>
+    <Style Selector="Border.toast.success PathIcon#ToastIcon"><Setter Property="Foreground" Value="{DynamicResource Brush.Success}" /></Style>
+    <Style Selector="Border.toast.warning PathIcon#ToastIcon"><Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" /></Style>
+    <Style Selector="Border.toast.error PathIcon#ToastIcon"><Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" /></Style>
+    <Style Selector="Border.toast">
+      <Style.Animations>
+        <Animation Duration="0:0:0.22" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="TranslateTransform.Y" Value="12" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /><Setter Property="TranslateTransform.Y" Value="0" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </UserControl.Styles>
+</UserControl>

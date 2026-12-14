@@ -1,0 +1,259 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Settings"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             x:Class="BarUnleashed.App.Pages.Settings.SettingsPageView"
+             x:DataType="vm:SettingsPageViewModel">
+  <UserControl.Resources>
+    <ControlTheme x:Key="SliderFill" TargetType="RepeatButton">
+      <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel Background="Transparent">
+            <Border Height="8" CornerRadius="4,0,0,4" Background="{TemplateBinding Background}" VerticalAlignment="Center" Margin="0,0,-11,0" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="SliderRest" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate><Panel Background="Transparent" /></ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="SliderKnob" TargetType="Thumb">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Width="22" Height="22" CornerRadius="11" Background="#FFFFFF" BoxShadow="0 2 8 0 #66000000" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="PillSlider" TargetType="Slider">
+      <Setter Property="Minimum" Value="0" />
+      <Setter Property="Maximum" Value="100" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Focusable" Value="True" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid>
+            <Border Height="8" CornerRadius="4" Background="#26FFFFFF" VerticalAlignment="Center" />
+            <Track Name="PART_Track" Orientation="Horizontal" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}" IsDirectionReversed="False">
+              <Track.DecreaseButton>
+                <RepeatButton Name="PART_DecreaseButton" Theme="{StaticResource SliderFill}" />
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton Name="PART_IncreaseButton" Theme="{StaticResource SliderRest}" />
+              </Track.IncreaseButton>
+              <Thumb Theme="{StaticResource SliderKnob}" Width="22" Height="22" />
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^.dim /template/ RepeatButton#PART_DecreaseButton"><Setter Property="Background" Value="#66FFFFFF" /></Style>
+      <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.4" /></Style>
+    </ControlTheme>
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Classes="page">
+      <StackPanel Spacing="4" Margin="4,16,0,4">
+        <TextBlock Text="{x:Static vm:SettingsStrings.Title}" Classes="h1" />
+        <TextBlock Text="{x:Static vm:SettingsStrings.Subtitle}" Classes="body" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <!-- No bar -->
+      <Border Classes="card" Padding="20,18" IsVisible="{Binding !IsConnected}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Classes="iconbadge" Background="{DynamicResource Brush.AccentSoft}" VerticalAlignment="Center">
+            <PathIcon Data="{DynamicResource Icon.Usb}" Width="20" Height="20" Foreground="{DynamicResource Brush.Accent}" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{x:Static vm:SettingsStrings.OfflineTitle}" FontWeight="SemiBold" FontSize="14.5" />
+            <TextBlock Text="{x:Static vm:SettingsStrings.OfflineText}" Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="2" Content="{x:Static vm:SettingsStrings.OfflineAction}" Command="{Binding ConnectHelpCommand}" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <StackPanel Spacing="18" IsVisible="{Binding IsConnected}">
+        <!-- Device -->
+        <c:SectionHeader Title="{x:Static vm:SettingsStrings.SectionDevice}" Description="{x:Static vm:SettingsStrings.SectionDeviceHelp}" />
+        <Border Classes="list">
+          <c:SettingRow Icon="{DynamicResource Icon.BusyBar}" Title="{x:Static vm:SettingsStrings.Name}" Description="{x:Static vm:SettingsStrings.NameHelp}"
+                        Value="{Binding DeviceName}" ShowChevron="True" Command="{Binding RenameCommand}" />
+        </Border>
+
+        <c:AdaptiveGrid MinItemWidth="320" MaxColumns="2" Spacing="18">
+          <Border Classes="card" Padding="20,18">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="tilebox"><PathIcon Data="{DynamicResource Icon.Brightness}" Width="18" Height="18" /></Border>
+                <StackPanel Grid.Column="1" Margin="14,0,8,0" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static vm:SettingsStrings.Brightness}" FontSize="14" FontWeight="Medium" />
+                  <TextBlock Text="{Binding BrightnessText}" Classes="caption mono" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static vm:SettingsStrings.BrightnessAuto}" Classes="caption" VerticalAlignment="Center" />
+                  <ToggleSwitch IsChecked="{Binding BrightnessAuto}" />
+                </StackPanel>
+              </Grid>
+              <Slider Theme="{StaticResource PillSlider}" Value="{Binding BrightnessLevel}" Classes.dim="{Binding BrightnessAuto}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Padding="20,18">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="tilebox"><PathIcon Data="{DynamicResource Icon.Sound}" Width="18" Height="18" /></Border>
+                <StackPanel Grid.Column="1" Margin="14,0,8,0" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static vm:SettingsStrings.Volume}" FontSize="14" FontWeight="Medium" />
+                  <TextBlock Text="{Binding VolumeText}" Classes="caption mono" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static vm:SettingsStrings.VolumeMute}" Classes="caption" VerticalAlignment="Center" />
+                  <ToggleSwitch IsChecked="{Binding IsMuted}" />
+                </StackPanel>
+              </Grid>
+              <Slider Theme="{StaticResource PillSlider}" Value="{Binding Volume}" Classes.dim="{Binding IsMuted}" />
+            </StackPanel>
+          </Border>
+        </c:AdaptiveGrid>
+
+        <!-- Time -->
+        <c:SectionHeader Title="{x:Static vm:SettingsStrings.SectionTime}" />
+        <Border Classes="list">
+          <StackPanel>
+            <c:SettingRow Icon="{DynamicResource Icon.Timezone}" Title="{x:Static vm:SettingsStrings.Timezone}" Description="{x:Static vm:SettingsStrings.TimezoneHelp}"
+                          Value="{Binding TimezoneText}" ShowChevron="True" Command="{Binding PickTimezoneCommand}" IsEnabled="{Binding CanPickTimezone}" />
+            <Border Classes="divider" />
+            <c:SettingRow Icon="{DynamicResource Icon.Clock}" Title="{x:Static vm:SettingsStrings.Clock}" Description="{Binding ClockStatus}">
+              <WrapPanel ItemSpacing="14" LineSpacing="8" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding DeviceTimeText}" Classes="clock" VerticalAlignment="Center" />
+                <Button Classes="small" Classes.accent="{Binding ClockOff}" Command="{Binding SetClockCommand}" IsEnabled="{Binding !IsSettingClock}" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{DynamicResource Icon.Laptop}" Width="14" Height="14" />
+                    <TextBlock Text="{x:Static vm:SettingsStrings.ClockSet}" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+            </c:SettingRow>
+            <Border Classes="divider" />
+            <c:SettingRow Icon="{DynamicResource Icon.Refresh}" Title="{x:Static vm:SettingsStrings.ClockAuto}" Description="{x:Static vm:SettingsStrings.ClockAutoHelp}">
+              <ToggleSwitch IsChecked="{Binding Settings.AutoSetDeviceClock}" />
+            </c:SettingRow>
+          </StackPanel>
+        </Border>
+
+        <!-- Wireless -->
+        <c:SectionHeader Title="{x:Static vm:SettingsStrings.SectionConnectivity}" />
+        <Border Classes="list">
+          <StackPanel>
+            <c:SettingRow Icon="{DynamicResource Icon.Bluetooth}" Title="{x:Static vm:SettingsStrings.Bluetooth}" Description="{Binding BleText}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button Classes="small danger" Content="{x:Static vm:SettingsStrings.BleForget}" Command="{Binding ForgetBleCommand}" IsVisible="{Binding CanForgetBle}" />
+                <ToggleSwitch IsChecked="{Binding BleOn}" IsEnabled="{Binding !BleBusy}" />
+              </StackPanel>
+            </c:SettingRow>
+            <Border Classes="divider" IsVisible="{Binding MatterSupported}" />
+            <c:SettingRow Icon="{DynamicResource Icon.SmartHome}" Title="{x:Static vm:SettingsStrings.SmartHome}" Description="{Binding MatterText}" IsVisible="{Binding MatterSupported}">
+              <WrapPanel ItemSpacing="10" LineSpacing="8" HorizontalAlignment="Right">
+                <Button Classes="small danger" Content="{x:Static vm:SettingsStrings.MatterForget}" Command="{Binding ForgetMatterCommand}" IsVisible="{Binding CanForgetMatter}" IsEnabled="{Binding !MatterBusy}" />
+                <Button Classes="small accent" Command="{Binding PairMatterCommand}" IsEnabled="{Binding !MatterBusy}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{DynamicResource Icon.Plus}" Width="12" Height="12" />
+                    <TextBlock Text="{x:Static vm:SettingsStrings.MatterPair}" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+            </c:SettingRow>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- This app -->
+      <c:SectionHeader Title="{x:Static vm:SettingsStrings.SectionApp}" Description="{x:Static vm:SettingsStrings.SectionAppHelp}" />
+      <Border Classes="list">
+        <StackPanel>
+          <c:SettingRow Icon="{DynamicResource Icon.Minimize}" Title="{x:Static vm:SettingsStrings.MinimizeToTray}" Description="{x:Static vm:SettingsStrings.MinimizeToTrayHelp}">
+            <ToggleSwitch IsChecked="{Binding Settings.MinimizeToTray}" />
+          </c:SettingRow>
+          <Border Classes="divider" />
+          <c:SettingRow Icon="{DynamicResource Icon.Moon}" Title="{x:Static vm:SettingsStrings.StartMinimized}" Description="{x:Static vm:SettingsStrings.StartMinimizedHelp}">
+            <ToggleSwitch IsChecked="{Binding Settings.StartMinimized}" />
+          </c:SettingRow>
+          <Border Classes="divider" />
+          <c:SettingRow Icon="{DynamicResource Icon.Trash}" Title="{x:Static vm:SettingsStrings.ForgetBar}" Description="{Binding ForgetBarText}">
+            <Button Classes="small danger" Content="{x:Static vm:SettingsStrings.Forget}" Command="{Binding ForgetBarCommand}" IsEnabled="{Binding CanForgetBar}" />
+          </c:SettingRow>
+        </StackPanel>
+      </Border>
+
+      <!-- Advanced -->
+      <StackPanel Spacing="18" IsVisible="{Binding ShowAdvancedDevice}">
+        <c:SectionHeader Title="{x:Static vm:SettingsStrings.SectionAdvanced}" Description="{x:Static vm:SettingsStrings.SectionAdvancedHelp}">
+          <Border Classes="advpill"><TextBlock Text="ADVANCED" /></Border>
+        </c:SectionHeader>
+        <Border Classes="list">
+          <StackPanel>
+            <c:SettingRow Icon="{DynamicResource Icon.Link}" Title="{x:Static vm:SettingsStrings.Account}" Description="{Binding AccountText}" IsVisible="{Binding AccountSupported}">
+              <Button Classes="small danger" Content="{x:Static vm:SettingsStrings.AccountUnlink}" Command="{Binding UnlinkCommand}" IsVisible="{Binding AccountLinked}" />
+            </c:SettingRow>
+            <TextBlock Text="{x:Static vm:SettingsStrings.AccountReadOnly}" Classes="caption" Margin="64,0,16,10" TextWrapping="Wrap" IsVisible="{Binding AccountSupported}" />
+            <Border Classes="divider" IsVisible="{Binding StorageSupported}" />
+            <c:SettingRow Icon="{DynamicResource Icon.Document}" Title="{x:Static vm:SettingsStrings.Storage}" Description="{Binding StorageText}" IsVisible="{Binding StorageSupported}">
+              <StackPanel Spacing="6" Width="180">
+                <ProgressBar Theme="{StaticResource TrackProgress}" Foreground="{DynamicResource Brush.Accent}" Minimum="0" Maximum="1" Value="{Binding StorageFraction}" />
+                <TextBlock Text="{Binding StorageFreeText}" Classes="caption mono" HorizontalAlignment="Right" />
+              </StackPanel>
+            </c:SettingRow>
+            <Border Classes="divider" />
+            <c:SettingRow Icon="{DynamicResource Icon.Bug}" Title="{x:Static vm:SettingsStrings.LogDump}" Description="{Binding LogDumpText}">
+              <Panel>
+                <Button Classes="small" Command="{Binding SaveLogCommand}" IsEnabled="{Binding LogDumpSupported}" IsVisible="{Binding !IsDumpingLog}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{DynamicResource Icon.Download}" Width="13" Height="13" />
+                    <TextBlock Text="{x:Static vm:SettingsStrings.LogDumpAction}" />
+                  </StackPanel>
+                </Button>
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsDumpingLog}">
+                  <c:Spinner Width="16" Height="16" />
+                  <TextBlock Text="{x:Static vm:SettingsStrings.LogDumpWorking}" Classes="caption" VerticalAlignment="Center" />
+                </StackPanel>
+              </Panel>
+            </c:SettingRow>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+
+  <UserControl.Styles>
+    <Style Selector="Border.tilebox">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.clock">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="LetterSpacing" Value="0.5" />
+    </Style>
+    <Style Selector="Border.advpill">
+      <Setter Property="Background" Value="{DynamicResource Brush.PurpleSoft}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+      <Setter Property="Padding" Value="10,3" />
+    </Style>
+    <Style Selector="Border.advpill TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="1.2" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Purple}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

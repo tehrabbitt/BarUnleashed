@@ -1,0 +1,459 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Notifications"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             x:Class="BarUnleashed.App.Pages.Notifications.NotificationsPageView"
+             x:DataType="vm:NotificationsPageViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <Grid>
+      <Border Background="{DynamicResource Brush.AccentGlow}" Height="320" VerticalAlignment="Top" Opacity="0.4" IsHitTestVisible="False" />
+      <StackPanel Classes="page">
+        <StackPanel Spacing="4" Margin="4,16,0,0">
+          <TextBlock Text="{x:Static vm:NotificationsStrings.Title}" Classes="h1" />
+          <TextBlock Text="{x:Static vm:NotificationsStrings.Subtitle}" Classes="body" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" />
+        </StackPanel>
+
+        <!-- Master switch -->
+        <Border Classes="card hero" Padding="24,22">
+          <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="badge56" Classes.on="{Binding StatusOk}">
+                <PathIcon Data="{DynamicResource Icon.ModuleBell}" Width="26" Height="26" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="18,0,12,0" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Text="{x:Static vm:NotificationsStrings.MasterTitle}" Classes="h2" />
+                <Grid ColumnDefinitions="Auto,*">
+                  <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,8,0" Classes="dot" Classes.ok="{Binding StatusOk}" Classes.bad="{Binding StatusError}" />
+                  <SelectableTextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="caption mono" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" IsChecked="{Binding ServerEnabled}" VerticalAlignment="Center" />
+            </Grid>
+            <Border Classes="callout" IsVisible="{Binding IsPaused}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <PathIcon Data="{DynamicResource Icon.Pause}" Width="18" Height="18" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{x:Static vm:NotificationsStrings.Paused}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13.5" />
+                <Button Grid.Column="2" Classes="small" Content="{x:Static vm:NotificationsStrings.Resume}" Command="{Binding ResumeCommand}" Margin="12,0,0,0" />
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Access and token -->
+        <c:AdaptiveGrid MinItemWidth="380" MaxColumns="2" IsVisible="{Binding ServerEnabled}">
+          <Border Classes="card" Padding="22,20">
+            <StackPanel Spacing="14">
+              <TextBlock Text="{x:Static vm:NotificationsStrings.AccessTitle}" Classes="h3" />
+              <c:SegmentedControl AutoScrollToSelectedItem="False" ItemsSource="{Binding AccessNames}" SelectedIndex="{Binding AccessIndex}" HorizontalAlignment="Left" />
+              <TextBlock Text="{x:Static vm:NotificationsStrings.AccessLocalHelp}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding ShowAccessLocalHelp}" />
+              <Border Classes="callout" IsVisible="{Binding ShowLanWarning}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <PathIcon Data="{DynamicResource Icon.Alert}" Width="20" Height="20" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,1,12,0" />
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="{x:Static vm:NotificationsStrings.LanWarningTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Static vm:NotificationsStrings.LanWarningText}" Classes="body" FontSize="13" TextWrapping="Wrap" />
+                    <SelectableTextBlock Text="{Binding LanAddressText}" Classes="caption mono" Margin="0,4,0,0" TextWrapping="Wrap"
+                                         IsVisible="{Binding LanAddressText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowAccessLocalHelp}">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.RequireTokenTitle}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.RequireTokenHelp}" Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding RequireTokenLocal}" VerticalAlignment="Center" Margin="12,0,0,0" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.Port}" FontWeight="SemiBold" FontSize="14" />
+                  <TextBlock Text="{Binding PortHelp}" Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBox Grid.Column="1" Text="{Binding PortText}" Width="96" Classes="mono" VerticalAlignment="Center" Margin="12,0,0,0" />
+                <Button Grid.Column="2" Classes="accent small" Content="{x:Static vm:NotificationsStrings.Apply}" Command="{Binding ApplyPortCommand}" IsVisible="{Binding PortDirty}"
+                        VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <StackPanel Spacing="18">
+            <Border Classes="card" Padding="22,20" IsVisible="{Binding ShowToken}">
+              <StackPanel Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <PathIcon Data="{DynamicResource Icon.Key}" Width="18" Height="18" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.TokenTitle}" Classes="h3" VerticalAlignment="Center" />
+                </StackPanel>
+                <Border Classes="code">
+                  <SelectableTextBlock Text="{Binding TokenDisplay}" Classes="mono" FontSize="13" TextWrapping="Wrap" />
+                </Border>
+                <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasToken}">
+                  <Button Classes="small" Command="{Binding ToggleRevealCommand}">
+                    <Panel>
+                      <TextBlock Text="{x:Static vm:NotificationsStrings.Reveal}" IsVisible="{Binding !TokenRevealed}" />
+                      <TextBlock Text="{x:Static vm:NotificationsStrings.Hide}" IsVisible="{Binding TokenRevealed}" />
+                    </Panel>
+                  </Button>
+                  <Button Classes="small" Command="{Binding CopyTokenCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{DynamicResource Icon.Copy}" Width="12" Height="12" />
+                      <TextBlock Text="{x:Static vm:NotificationsStrings.Copy}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="small ghost" Command="{Binding RegenerateTokenCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{DynamicResource Icon.Refresh}" Width="12" Height="12" />
+                      <TextBlock Text="{x:Static vm:NotificationsStrings.Regenerate}" />
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+                <TextBlock Text="{Binding TokenHelp}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="22,20">
+              <StackPanel Spacing="16">
+                <TextBlock Text="{x:Static vm:NotificationsStrings.BehaviourTitle}" Classes="h3" />
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.TimerPolicyTitle}" FontWeight="SemiBold" FontSize="14" />
+                  <c:SegmentedControl AutoScrollToSelectedItem="False" ItemsSource="{Binding PolicyNames}" SelectedIndex="{Binding PolicyIndex}" HorizontalAlignment="Left" />
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.TimerPolicyHelp}" Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <WrapPanel ItemSpacing="24" LineSpacing="14">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{x:Static vm:NotificationsStrings.DurationTitle}" Classes="overline" />
+                    <c:NumberStepper Value="{Binding DefaultDuration}" Minimum="1" Maximum="600" Step="1" />
+                    <TextBlock Text="{x:Static vm:NotificationsStrings.DurationHelp}" Classes="caption" TextWrapping="Wrap" MaxWidth="200" HorizontalAlignment="Left" />
+                  </StackPanel>
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{x:Static vm:NotificationsStrings.PriorityTitle}" Classes="overline" />
+                    <c:NumberStepper Value="{Binding DrawPriority}" Minimum="11" Maximum="100" Step="5" />
+                    <TextBlock Text="{x:Static vm:NotificationsStrings.PriorityHelp}" Classes="caption" TextWrapping="Wrap" MaxWidth="200" HorizontalAlignment="Left" />
+                  </StackPanel>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </c:AdaptiveGrid>
+
+        <!-- Test composer -->
+        <c:SectionHeader Title="{x:Static vm:NotificationsStrings.TestTitle}" Description="{x:Static vm:NotificationsStrings.TestHelp}" />
+        <Border Classes="card" Padding="22,20">
+          <c:AdaptiveGrid MinItemWidth="360" MaxColumns="2" Spacing="24">
+            <StackPanel Spacing="14">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{x:Static vm:NotificationsStrings.TestFieldTitle}" Classes="overline" />
+                <TextBox Text="{Binding TestTitle}" MaxLength="64" />
+              </StackPanel>
+              <StackPanel Spacing="6">
+                <TextBlock Text="{x:Static vm:NotificationsStrings.TestFieldText}" Classes="overline" />
+                <TextBox Text="{Binding TestText}" MaxLength="256" />
+              </StackPanel>
+              <StackPanel Spacing="6">
+                <TextBlock Text="{x:Static vm:NotificationsStrings.TestFieldIcon}" Classes="overline" />
+                <ListBox Classes="glyphs" AutoScrollToSelectedItem="False" ItemsSource="{Binding Glyphs}" SelectedItem="{Binding TestIcon}">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GlyphOption">
+                      <Panel Width="34" Height="34" ToolTip.Tip="{Binding Label}">
+                        <vm:PixelImageView Image="{Binding Image}" Width="24" Height="24" />
+                        <PathIcon Data="{DynamicResource Icon.Close}" Width="12" Height="12" Foreground="{DynamicResource Brush.TextTertiary}"
+                                  IsVisible="{Binding Image, Converter={x:Static ObjectConverters.IsNull}}" />
+                      </Panel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+              <WrapPanel ItemSpacing="24" LineSpacing="14">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.TestFieldColor}" Classes="overline" />
+                  <ListBox Classes="swatches" AutoScrollToSelectedItem="False" ItemsSource="{Binding Colors}" SelectedItem="{Binding TestColor}">
+                    <ListBox.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ColorOption">
+                        <Ellipse Width="22" Height="22" Fill="{Binding Hex}" ToolTip.Tip="{Binding Name}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.TestFieldDuration}" Classes="overline" />
+                  <c:NumberStepper Value="{Binding TestDuration}" Minimum="1" Maximum="600" Step="1" />
+                </StackPanel>
+              </WrapPanel>
+            </StackPanel>
+
+            <StackPanel Spacing="14" VerticalAlignment="Center">
+              <Border Classes="stage">
+                <c:BarMirror Image="{Binding Preview}" IsLive="True" MaxDotSize="6" HorizontalAlignment="Center" />
+              </Border>
+              <TextBlock Text="{x:Static vm:NotificationsStrings.PreviewNote}" Classes="caption" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
+              <Button Classes="accent large" HorizontalAlignment="Center" Command="{Binding SendTestCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <PathIcon Data="{DynamicResource Icon.ArrowRight}" Width="15" Height="15" />
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.Send}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </c:AdaptiveGrid>
+        </Border>
+
+        <!-- Queue and health -->
+        <c:SectionHeader Title="{x:Static vm:NotificationsStrings.QueueTitle}">
+          <Button Classes="ghost small" Content="{x:Static vm:NotificationsStrings.ClearAll}" Command="{Binding ClearQueueCommand}" IsVisible="{Binding HasQueue}" />
+        </c:SectionHeader>
+        <Border Classes="card" Padding="8">
+          <StackPanel Spacing="4">
+            <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="12,10,12,6">
+              <Border Classes="chip" Classes.ok="{Binding HealthBarOk}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Ellipse Width="7" Height="7" Classes="dot" Classes.ok="{Binding HealthBarOk}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding HealthBarText}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="chip warn" IsVisible="{Binding HasHeld}">
+                <TextBlock Text="{Binding HealthHeldText}" />
+              </Border>
+              <Border Classes="chip" IsVisible="{Binding ServerEnabled}">
+                <TextBlock Text="{Binding RequestsText}" />
+              </Border>
+            </WrapPanel>
+            <TextBlock Text="{Binding LastErrorText}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" Margin="14,0,14,6" IsVisible="{Binding HasLastError}" />
+            <ItemsControl ItemsSource="{Binding Queue}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:QueueItem">
+                  <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+                    <Ellipse Width="9" Height="9" Classes="dot" Classes.ok="{Binding IsShowing}" VerticalAlignment="Center" Margin="2,0,14,0" />
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Detail}" Classes="caption" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDetail}" />
+                      <TextBlock Classes="caption mono" FontSize="11.5" Foreground="{DynamicResource Brush.TextTertiary}">
+                        <Run Text="{Binding StateText}" /><Run Text="  |  " /><Run Text="{Binding Meta}" />
+                      </TextBlock>
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="ghost small" Content="{x:Static vm:NotificationsStrings.Dismiss}" VerticalAlignment="Center"
+                            Command="{Binding Owner.DismissItemCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{x:Static vm:NotificationsStrings.QueueEmpty}" Classes="caption" Margin="14,4,14,12" IsVisible="{Binding !HasQueue}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Examples -->
+        <c:SectionHeader Title="{x:Static vm:NotificationsStrings.ExamplesTitle}" Description="{x:Static vm:NotificationsStrings.ExamplesHelp}" />
+        <Border Classes="card" Padding="22,20">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <c:SegmentedControl AutoScrollToSelectedItem="False" ItemsSource="{Binding ExampleNames}" SelectedIndex="{Binding ExampleIndex}" HorizontalAlignment="Left" />
+              <Button Grid.Column="1" Classes="small" Command="{Binding CopyExampleCommand}" VerticalAlignment="Center" Margin="12,0,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{DynamicResource Icon.Copy}" Width="12" Height="12" />
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.Copy}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Border Classes="code">
+              <SelectableTextBlock Text="{Binding ExampleText}" Classes="mono" FontSize="12.5" TextWrapping="Wrap" LineHeight="19" />
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Advanced -->
+        <StackPanel Spacing="18" IsVisible="{Binding IsAdvanced}">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,10,0,0">
+            <Border Classes="advmark" />
+            <TextBlock Text="{x:Static vm:NotificationsStrings.AdvancedTitle}" Classes="h2" />
+          </StackPanel>
+
+          <Border Classes="card" Padding="22,18">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{x:Static vm:NotificationsStrings.TimerEndpointsTitle}" FontWeight="SemiBold" FontSize="14" />
+                <TextBlock Text="{x:Static vm:NotificationsStrings.TimerEndpointsHelp}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding TimerEndpoints}" VerticalAlignment="Center" Margin="12,0,0,0" />
+            </Grid>
+          </Border>
+
+          <c:SectionHeader Title="{x:Static vm:NotificationsStrings.AdaptersTitle}" Description="{x:Static vm:NotificationsStrings.AdaptersHelp}">
+            <Button Classes="small" Command="{Binding AddAdapterCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{DynamicResource Icon.Plus}" Width="12" Height="12" />
+                <TextBlock Text="{x:Static vm:NotificationsStrings.AddAdapter}" />
+              </StackPanel>
+            </Button>
+          </c:SectionHeader>
+          <Border Classes="card" Padding="22,20" IsVisible="{Binding IsEditingAdapter}">
+            <StackPanel Spacing="12">
+              <TextBlock Text="{x:Static vm:NotificationsStrings.AdapterEditorTitle}" Classes="h3" />
+              <TextBox Text="{Binding AdapterEditorText}" Classes="mono editor" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="200" />
+              <TextBlock Text="{Binding AdapterEditorError}" Classes="caption" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap"
+                         IsVisible="{Binding AdapterEditorError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Classes="ghost" Content="{x:Static vm:NotificationsStrings.Cancel}" Command="{Binding CancelAdapterCommand}" />
+                <Button Classes="accent" Content="{x:Static vm:NotificationsStrings.Save}" Command="{Binding SaveAdapterCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Border Classes="list">
+            <ItemsControl ItemsSource="{Binding Adapters}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AdapterItem">
+                  <Grid Classes="row" ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+                        <Border Classes="tag" Classes.mine="{Binding IsCustom}"><TextBlock Text="{Binding Kind}" /></Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Path}" Classes="caption mono" FontSize="11.5" />
+                      <TextBlock Text="{Binding Description}" Classes="caption" TextWrapping="Wrap"
+                                 IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <Button Classes="ghost small" Content="{x:Static vm:NotificationsStrings.Edit}" Command="{Binding Owner.EditAdapterCommand}" CommandParameter="{Binding}" />
+                      <Button Classes="ghost small" Content="{x:Static vm:NotificationsStrings.Delete}" Command="{Binding Owner.DeleteAdapterCommand}" CommandParameter="{Binding}"
+                              IsVisible="{Binding IsCustom}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+
+          <c:AdaptiveGrid MinItemWidth="380" MaxColumns="2">
+            <Border Classes="card" Padding="22,20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{x:Static vm:NotificationsStrings.FallbackTitle}" Classes="h3" />
+                <TextBlock Text="{x:Static vm:NotificationsStrings.FallbackHelp}" Classes="caption" TextWrapping="Wrap" />
+                <TextBox Text="{Binding FallbackText}" Classes="mono editor" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" />
+                <TextBlock Text="{Binding FallbackError}" Classes="caption" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap"
+                           IsVisible="{Binding FallbackError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Classes="ghost" Content="{x:Static vm:NotificationsStrings.ResetFallback}" Command="{Binding ResetFallbackCommand}" />
+                  <Button Classes="accent" Content="{x:Static vm:NotificationsStrings.Save}" Command="{Binding SaveFallbackCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="card" Padding="22,20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{x:Static vm:NotificationsStrings.TesterTitle}" Classes="h3" />
+                <TextBlock Text="{x:Static vm:NotificationsStrings.TesterHelp}" Classes="caption" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <TextBlock Text="{x:Static vm:NotificationsStrings.TesterHook}" Classes="overline" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Text="{Binding TesterHook}" Classes="mono" />
+                </Grid>
+                <TextBox Text="{Binding TesterPayload}" Classes="mono editor" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" />
+                <Button Classes="accent" Content="{x:Static vm:NotificationsStrings.Run}" Command="{Binding RunTesterCommand}" HorizontalAlignment="Right" />
+                <TextBlock Text="{Binding TesterResult}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding TesterResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <c:BarMirror Image="{Binding TesterPreview}" ShowBody="False" MaxDotSize="4" HorizontalAlignment="Left" IsVisible="{Binding HasTesterPreview}" />
+              </StackPanel>
+            </Border>
+          </c:AdaptiveGrid>
+
+          <Border Classes="card" Padding="22,18" IsVisible="{Binding HasRecentErrors}">
+            <ItemsControl ItemsSource="{Binding RecentErrors}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" Classes="caption mono" TextWrapping="Wrap" Margin="0,2" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+
+  <UserControl.Styles>
+    <Style Selector="Border.badge56">
+      <Setter Property="Width" Value="56" />
+      <Setter Property="Height" Value="56" />
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badge56 PathIcon"><Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" /></Style>
+    <Style Selector="Border.badge56.on"><Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" /></Style>
+    <Style Selector="Border.badge56.on PathIcon"><Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" /></Style>
+    <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource Brush.TextTertiary}" /></Style>
+    <Style Selector="Ellipse.dot.ok"><Setter Property="Fill" Value="{DynamicResource Brush.Success}" /></Style>
+    <Style Selector="Ellipse.dot.bad"><Setter Property="Fill" Value="{DynamicResource Brush.Danger}" /></Style>
+    <Style Selector="Border.code">
+      <Setter Property="Background" Value="#0E0E0E" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.HairlineSoft}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Inner}" />
+      <Setter Property="Padding" Value="16,14" />
+    </Style>
+    <Style Selector="Border.stage">
+      <Setter Property="Background" Value="#0AFFFFFF" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Inner}" />
+      <Setter Property="Padding" Value="18,22" />
+    </Style>
+    <Style Selector="Border.chip">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+      <Setter Property="Padding" Value="11,5" />
+    </Style>
+    <Style Selector="Border.chip TextBlock"><Setter Property="FontSize" Value="12.5" /></Style>
+    <Style Selector="Border.chip.warn"><Setter Property="Background" Value="#2A2112" /></Style>
+    <Style Selector="Border.chip.warn TextBlock"><Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" /></Style>
+    <Style Selector="Border.tag">
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.tag TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    </Style>
+    <Style Selector="Border.tag.mine"><Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" /></Style>
+    <Style Selector="Border.tag.mine TextBlock"><Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" /></Style>
+    <Style Selector="Border.advmark">
+      <Setter Property="Width" Value="4" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Purple}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.row"><Setter Property="Margin" Value="14,10" /></Style>
+    <Style Selector="TextBox.editor">
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+
+    <Style Selector="ListBox.glyphs, ListBox.swatches">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.glyphs ListBoxItem, ListBox.swatches ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.swatches ListBoxItem">
+      <Setter Property="CornerRadius" Value="15" />
+      <Setter Property="Padding" Value="3" />
+    </Style>
+    <Style Selector="ListBox.glyphs ListBoxItem:pointerover /template/ ContentPresenter, ListBox.swatches ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#24FFFFFF" />
+    </Style>
+    <Style Selector="ListBox.glyphs ListBoxItem:selected /template/ ContentPresenter, ListBox.swatches ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Check docs/TROUBLESHOOTING.md first, especially for USB. Never paste access keys or API tokens.
+  - type: input
+    id: version
+    attributes:
+      label: BarUnleashed version
+      description: Shown on the About page
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build
+      description: Run winver
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Bar firmware version
+      description: "On the bar: Settings, Firmware, Version info"
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Connection
+      options: [USB, Wi-Fi, Bluetooth, Simulator, Not connected]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what the app showed
+    validations:
+      required: true

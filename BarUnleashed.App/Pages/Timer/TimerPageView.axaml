@@ -1,0 +1,225 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Timer"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             xmlns:app="using:BarUnleashed.App"
+             x:Class="BarUnleashed.App.Pages.Timer.TimerPageView"
+             x:DataType="vm:TimerPageViewModel">
+  <Panel>
+    <!-- Set up and start -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !ShowRunning}">
+      <StackPanel Classes="page">
+        <StackPanel Spacing="4" Margin="4,16,0,4">
+          <TextBlock Text="{x:Static app:Strings.TimerTitle}" Classes="h1" />
+          <TextBlock Text="{x:Static app:Strings.TimerSubtitle}" Classes="body" />
+        </StackPanel>
+
+        <Border Classes="callout" IsVisible="{Binding HasClockWarning}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="{DynamicResource Icon.Clock}" Width="20" Height="20" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,12,0" />
+            <TextBlock Grid.Column="1" Text="{Binding ClockWarning}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13.5" />
+            <Button Grid.Column="2" Classes="small" Content="{x:Static app:Strings.BannerClockAction}" Command="{Binding SetClockCommand}" Margin="12,0,0,0" />
+          </Grid>
+        </Border>
+
+        <Border Classes="card" Padding="24">
+          <StackPanel Spacing="20">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{x:Static app:Strings.TimerQuickStart}" Classes="h2" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="accent large" Command="{Binding StartCommand}" IsEnabled="{Binding IsConnected}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <PathIcon Data="{DynamicResource Icon.Play}" Width="16" Height="16" />
+                  <TextBlock Text="{x:Static app:Strings.TimerStart}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <vm:TimerSettingsEditor DataContext="{Binding Quick}" />
+            <TextBlock Text="{x:Static app:Strings.TimerNoDevice}" Classes="caption" IsVisible="{Binding !IsConnected}" />
+          </StackPanel>
+        </Border>
+
+        <c:SectionHeader Title="{x:Static app:Strings.TimerProfiles}" Description="{x:Static app:Strings.TimerProfilesHelp}" />
+        <c:AdaptiveGrid MinItemWidth="320" MaxColumns="2">
+          <ContentControl Content="{Binding Busy}" ContentTemplate="{StaticResource ProfileCard}" />
+          <ContentControl Content="{Binding Custom}" ContentTemplate="{StaticResource ProfileCard}" />
+        </c:AdaptiveGrid>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Running, phase end, session end: full bleed -->
+    <Border IsVisible="{Binding ShowRunning}" Background="{Binding Background, Converter={x:Static shell:Converters.Brush}}" CornerRadius="24,0,0,0" ClipToBounds="True">
+      <Panel>
+        <Border Background="#40000000" IsVisible="{Binding IsPaused}" />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <Grid RowDefinitions="Auto,*,Auto" MinHeight="560" Margin="32,24,32,32">
+            <!-- top line -->
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Classes="phasepill" IsVisible="{Binding IsLive}">
+                  <TextBlock Text="{Binding Timer.PhaseLabel}" />
+                </Border>
+                <TextBlock Text="{Binding Timer.CycleText}" Classes="onbg" VerticalAlignment="Center" IsVisible="{Binding IsLive}" />
+              </StackPanel>
+              <Border Grid.Column="1" Classes="glasscallout" IsVisible="{Binding HasClockWarning}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <PathIcon Data="{DynamicResource Icon.Clock}" Width="16" Height="16" />
+                  <TextBlock Text="{x:Static app:Strings.BannerClockTitle}" VerticalAlignment="Center" FontSize="13" />
+                  <Button Classes="glass small" Content="{x:Static app:Strings.BannerClockAction}" Command="{Binding SetClockCommand}" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <!-- centre -->
+            <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="760">
+              <!-- countdown -->
+              <StackPanel Spacing="10" IsVisible="{Binding IsCountdown}">
+                <TextBlock Text="{Binding StatusLine}" Classes="onbg overline" HorizontalAlignment="Center" FontSize="13"
+                           IsVisible="{Binding StatusLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <Viewbox MaxHeight="190" StretchDirection="DownOnly">
+                  <TextBlock Text="{Binding Timer.RemainingText}" Classes="countdown" />
+                </Viewbox>
+                <TextBlock Text="{Binding Timer.UntilText}" Classes="onbg until" HorizontalAlignment="Center" />
+                <ProgressBar Theme="{StaticResource TrackProgress}" Value="{Binding Timer.Progress}" Minimum="0" Maximum="1" Width="460" Margin="0,14,0,0" IsVisible="{Binding Timer.HasProgress}" />
+              </StackPanel>
+              <!-- open ended -->
+              <StackPanel Spacing="14" IsVisible="{Binding IsOpenEnded}">
+                <PathIcon Data="{DynamicResource Icon.Infinity}" Width="150" Height="150" Foreground="#FFFFFF" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding StatusLine}" Classes="onbg overline" HorizontalAlignment="Center" FontSize="13"
+                           IsVisible="{Binding StatusLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{x:Static app:Strings.TimerOpenEnded}" Classes="onbg" FontSize="16" HorizontalAlignment="Center" />
+              </StackPanel>
+              <!-- phase ended -->
+              <StackPanel Spacing="14" IsVisible="{Binding IsPhaseEnded}" HorizontalAlignment="Center">
+                <Border Width="84" Height="84" CornerRadius="42" Background="#26FFFFFF" HorizontalAlignment="Center">
+                  <PathIcon Data="{DynamicResource Icon.Check}" Width="38" Height="38" Foreground="#FFFFFF" />
+                </Border>
+                <TextBlock Text="{Binding PhaseEndTitle}" Classes="display" Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                <TextBlock Text="{Binding PhaseEndText}" Classes="onbg" FontSize="16" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock Text="{Binding Timer.CycleText}" Classes="onbg caption" HorizontalAlignment="Center" />
+              </StackPanel>
+              <!-- session ended -->
+              <StackPanel Spacing="14" IsVisible="{Binding IsSessionEnded}" HorizontalAlignment="Center">
+                <Border Width="96" Height="96" CornerRadius="48" Background="#1FFFFFFF" HorizontalAlignment="Center">
+                  <PathIcon Data="{DynamicResource Icon.CheckCircle}" Width="48" Height="48" Foreground="#FFFFFF" />
+                </Border>
+                <TextBlock Text="{x:Static app:Strings.TimerAllDoneTitle}" Classes="display" FontSize="44" Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                <TextBlock Text="{x:Static app:Strings.TimerAllDoneText}" Classes="onbg" FontSize="16" HorizontalAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
+
+            <!-- controls -->
+            <StackPanel Grid.Row="2" Spacing="18" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="22" HorizontalAlignment="Center" IsVisible="{Binding IsLive}">
+                <Button Classes="glass icon" Width="56" Height="56" Command="{Binding RestartPhaseCommand}" ToolTip.Tip="{x:Static app:Strings.TimerRestartPhase}" IsVisible="{Binding IsCountdown}">
+                  <PathIcon Data="{DynamicResource Icon.Restart}" Width="22" Height="22" />
+                </Button>
+                <Button Classes="solidwhite round" Width="84" Height="84" Command="{Binding TogglePauseCommand}">
+                  <Panel>
+                    <PathIcon Data="{DynamicResource Icon.Pause}" Width="32" Height="32" IsVisible="{Binding IsRunning}" />
+                    <PathIcon Data="{DynamicResource Icon.Play}" Width="34" Height="34" IsVisible="{Binding IsPaused}" />
+                  </Panel>
+                </Button>
+                <Button Classes="glass icon" Width="56" Height="56" Command="{Binding SkipCommand}" ToolTip.Tip="{Binding SkipText}" IsVisible="{Binding CanSkip}">
+                  <PathIcon Data="{DynamicResource Icon.Skip}" Width="22" Height="22" />
+                </Button>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" IsVisible="{Binding IsLive}">
+                <Button Classes="glass" Content="{x:Static app:Strings.TimerAddTime}" Command="{Binding AddTimeCommand}" IsVisible="{Binding IsCountdown}" />
+                <Button Classes="glass" Command="{Binding StopCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{DynamicResource Icon.Stop}" Width="12" Height="12" />
+                    <TextBlock Text="{x:Static app:Strings.TimerStop}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" IsVisible="{Binding IsPhaseEnded}">
+                <Button Classes="solidwhite large" Content="{Binding PhaseEndAction}" Command="{Binding StartNextPhaseCommand}" />
+                <Button Classes="glass large" Content="{x:Static app:Strings.TimerStop}" Command="{Binding StopCommand}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" IsVisible="{Binding IsSessionEnded}">
+                <Button Classes="solidwhite large" Content="{x:Static app:Strings.TimerFinish}" Command="{Binding FinishCommand}" />
+                <Button Classes="glass large" Content="{x:Static app:Strings.TimerRestart}" Command="{Binding RunAgainCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </Panel>
+    </Border>
+  </Panel>
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="ProfileCard" x:DataType="vm:ProfileCardViewModel">
+      <Border Classes="card" Padding="20">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="slot"><TextBlock Text="{Binding SlotName}" /></Border>
+            <PathIcon Grid.Column="1" HorizontalAlignment="Right" Data="{Binding TypeIcon, Converter={x:Static shell:Converters.Icon}}" Width="20" Height="20"
+                      Foreground="{DynamicResource Brush.TextTertiary}" />
+          </Grid>
+          <TextBlock Grid.Row="1" Text="{Binding Title}" Classes="h3" Margin="0,14,0,2" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Row="2" Text="{Binding Summary}" Classes="caption" TextWrapping="Wrap" />
+          <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,16,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <PathIcon Data="{DynamicResource Icon.Palette}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextTertiary}" />
+              <TextBlock Text="{Binding ThemeName}" Classes="caption" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button Classes="small" Content="{x:Static app:Strings.TimerEdit}" Command="{Binding Owner.EditProfileCommand}" CommandParameter="{Binding}" />
+              <Button Classes="small accent" Command="{Binding Owner.StartProfileCommand}" CommandParameter="{Binding}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{DynamicResource Icon.Play}" Width="11" Height="11" />
+                  <TextBlock Text="{x:Static app:Strings.TimerStart}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.onbg"><Setter Property="Foreground" Value="#D9FFFFFF" /></Style>
+    <Style Selector="TextBlock.countdown">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+      <Setter Property="FontSize" Value="168" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="LetterSpacing" Value="-4" />
+    </Style>
+    <Style Selector="TextBlock.until">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="LetterSpacing" Value="1" />
+    </Style>
+    <Style Selector="Border.phasepill">
+      <Setter Property="Background" Value="#33FFFFFF" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+      <Setter Property="Padding" Value="14,5" />
+    </Style>
+    <Style Selector="Border.phasepill TextBlock">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="1.6" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Border.glasscallout">
+      <Setter Property="Background" Value="#33000000" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+      <Setter Property="Padding" Value="14,5,5,5" />
+    </Style>
+    <Style Selector="Border.slot">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,3" />
+    </Style>
+    <Style Selector="Border.slot TextBlock">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="1.2" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

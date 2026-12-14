@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BarUnleashed.Automation</RootNamespace>
+    <AssemblyName>BarUnleashed.Automation</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BarUnleashed.Core\BarUnleashed.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BarUnleashed.Automation.Tests" />
+  </ItemGroup>
+
+</Project>

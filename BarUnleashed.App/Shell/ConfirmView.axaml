@@ -1,0 +1,14 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="using:BarUnleashed.App.Services"
+             x:Class="BarUnleashed.App.Shell.ConfirmView"
+             x:DataType="svc:ConfirmViewModel">
+  <StackPanel Spacing="22">
+    <TextBlock Classes="body" Text="{Binding Message}" />
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" />
+      <Button Classes="accent" Classes.destructive="{Binding Destructive}" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>BarUnleashed.Ble</RootNamespace>
+    <AssemblyName>BarUnleashed.Ble</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BarUnleashed.Link\BarUnleashed.Link.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BarUnleashed.Ble.Tests" />
+    <InternalsVisibleTo Include="BarUnleashed.Ble.Windows" />
+  </ItemGroup>
+
+</Project>

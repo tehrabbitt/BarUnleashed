@@ -1,0 +1,81 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Connect"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:app="using:BarUnleashed.App"
+             x:Class="BarUnleashed.App.Pages.Connect.ConnectPageView"
+             x:DataType="vm:ConnectPageViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <Grid>
+      <Border Background="{DynamicResource Brush.AccentGlow}" Height="360" VerticalAlignment="Top" Opacity="0.7" IsHitTestVisible="False" />
+      <StackPanel Classes="page narrow">
+        <Border Classes="card hero" Padding="32,30" Margin="0,16,0,0">
+          <StackPanel Spacing="20">
+            <c:UsbIllustration IsLinked="{Binding IsConnected}" HorizontalAlignment="Center" MaxWidth="420" Margin="0,4,0,8" />
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+              <c:Spinner Width="22" Height="22" IsVisible="{Binding IsSearching}" VerticalAlignment="Center" />
+              <c:Spinner Width="22" Height="22" IsVisible="{Binding IsWaking}" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
+              <PathIcon Data="{DynamicResource Icon.CheckCircle}" Width="24" Height="24" Foreground="{DynamicResource Brush.Success}" IsVisible="{Binding IsConnected}" />
+              <TextBlock Text="{Binding Title}" Classes="h1" TextWrapping="Wrap" VerticalAlignment="Center" TextAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding Text}" Classes="body" TextAlignment="Center" MaxWidth="520" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Detail}" Classes="caption mono" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap"
+                       IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <Border Classes="callout" IsVisible="{Binding IsDriver}">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{DynamicResource Icon.Alert}" Width="20" Height="20" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,1,12,0" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <TextBlock Text="{x:Static app:Strings.ConnectDriverTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static app:Strings.ConnectDriverText}" Classes="body" FontSize="13" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <WrapPanel HorizontalAlignment="Center" IsVisible="{Binding ShowSteps}" ItemSpacing="10" LineSpacing="10">
+              <Border Classes="step"><StackPanel Orientation="Horizontal" Spacing="10"><Border Classes="stepnum"><TextBlock Text="1" /></Border><TextBlock Text="{x:Static app:Strings.ConnectStep1}" Classes="steptext" /></StackPanel></Border>
+              <Border Classes="step"><StackPanel Orientation="Horizontal" Spacing="10"><Border Classes="stepnum"><TextBlock Text="2" /></Border><TextBlock Text="{x:Static app:Strings.ConnectStep2}" Classes="steptext" /></StackPanel></Border>
+              <Border Classes="step"><StackPanel Orientation="Horizontal" Spacing="10"><Border Classes="stepnum"><TextBlock Text="3" /></Border><TextBlock Text="{x:Static app:Strings.ConnectStep3}" Classes="steptext" /></StackPanel></Border>
+            </WrapPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+              <Button Classes="accent large" Content="{x:Static app:Strings.ConnectOpenDashboard}" Command="{Binding OpenDashboardCommand}" IsVisible="{Binding IsConnected}" />
+              <Button Content="{x:Static app:Strings.ConnectRetry}" Command="{Binding RetryCommand}" IsVisible="{Binding !IsConnected}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <c:SectionHeader Title="{x:Static app:Strings.ConnectOtherWays}" />
+        <c:AdaptiveGrid MinItemWidth="300">
+          <Button Classes="tile" Command="{Binding FindLanCommand}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconbadge"><PathIcon Data="{DynamicResource Icon.Network}" Width="20" Height="20" /></Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="3" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{x:Static app:Strings.ConnectLanTitle}" FontWeight="SemiBold" FontSize="15" />
+                  <Border Classes="soon" IsVisible="{Binding !LanAvailable}"><TextBlock Text="{x:Static app:Strings.Soon}" /></Border>
+                </StackPanel>
+                <TextBlock Text="{x:Static app:Strings.ConnectLanText}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <PathIcon Grid.Column="2" Data="{DynamicResource Icon.ChevronRight}" Width="16" Height="16" Foreground="{DynamicResource Brush.TextTertiary}" />
+            </Grid>
+          </Button>
+          <Button Classes="tile" Command="{Binding BluetoothCommand}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconbadge"><PathIcon Data="{DynamicResource Icon.Bluetooth}" Width="20" Height="20" /></Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="3" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{x:Static app:Strings.ConnectBleTitle}" FontWeight="SemiBold" FontSize="15" />
+                  <Border Classes="soon" IsVisible="{Binding !BleAvailable}"><TextBlock Text="{x:Static app:Strings.Soon}" /></Border>
+                </StackPanel>
+                <TextBlock Text="{x:Static app:Strings.ConnectBleText}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <PathIcon Grid.Column="2" Data="{DynamicResource Icon.ChevronRight}" Width="16" Height="16" Foreground="{DynamicResource Brush.TextTertiary}" />
+            </Grid>
+          </Button>
+        </c:AdaptiveGrid>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

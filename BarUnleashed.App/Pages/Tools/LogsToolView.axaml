@@ -1,0 +1,39 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Tools"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             x:Class="BarUnleashed.App.Pages.Tools.LogsToolView"
+             x:DataType="vm:LogsToolViewModel">
+  <Border Classes="card" Padding="24">
+    <StackPanel Spacing="16">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Classes="iconbadge" Background="{DynamicResource Brush.AccentSoft}">
+          <PathIcon Data="{DynamicResource Icon.Document}" Width="20" Height="20" Foreground="{DynamicResource Brush.Accent}" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="4" Margin="14,0,0,0" VerticalAlignment="Center">
+          <TextBlock Text="{x:Static vm:ToolsStrings.LogsTitle}" Classes="h3" />
+          <TextBlock Text="{x:Static vm:ToolsStrings.LogsText}" Classes="body" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Text="{x:Static vm:ToolsStrings.LogsLegacy}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsLegacy}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <PathIcon Data="{DynamicResource Icon.Info}" Width="13" Height="13" Foreground="{DynamicResource Brush.TextTertiary}" />
+        <TextBlock Text="{x:Static vm:ToolsStrings.LogsPrivacy}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </StackPanel>
+      <Grid ColumnDefinitions="Auto,*">
+        <Button Classes="accent" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{DynamicResource Icon.Download}" Width="14" Height="14" />
+            <TextBlock Text="{x:Static vm:ToolsStrings.LogsSave}" />
+          </StackPanel>
+        </Button>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="16,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsWorking}">
+          <c:Spinner Width="16" Height="16" />
+          <TextBlock Text="{Binding StepText}" Classes="caption mono" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding LastText}" Classes="caption" Margin="16,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HasLast}" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

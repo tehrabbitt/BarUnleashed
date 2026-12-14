@@ -1,0 +1,292 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Firmware"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             x:Class="BarUnleashed.App.Pages.Firmware.FirmwarePageView"
+             x:DataType="vm:FirmwarePageViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Classes="page">
+      <StackPanel Spacing="4" Margin="4,16,0,4">
+        <TextBlock Text="{x:Static vm:FirmwareStrings.Title}" Classes="h1" />
+        <TextBlock Text="{x:Static vm:FirmwareStrings.Subtitle}" Classes="body" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <!-- Running, finished or failed operation -->
+      <Border Classes="card hero" Padding="0" ClipToBounds="True" IsVisible="{Binding ShowStageCard}">
+        <Panel>
+          <Border Background="{DynamicResource Brush.AccentGlow}" Opacity="0.45" IsHitTestVisible="False" IsVisible="{Binding IsOperating}" />
+          <StackPanel Margin="32,44,32,40" Spacing="16" HorizontalAlignment="Center" MaxWidth="600">
+            <Panel HorizontalAlignment="Center" Width="88" Height="88">
+              <Border CornerRadius="44" Background="#1AFFFFFF" />
+              <c:Spinner Width="44" Height="44" IsVisible="{Binding IsOperating}" />
+              <Border CornerRadius="44" Background="#2600AC34" IsVisible="{Binding IsSuccess}">
+                <PathIcon Data="{DynamicResource Icon.CheckCircle}" Width="44" Height="44" Foreground="{DynamicResource Brush.Success}" />
+              </Border>
+              <Border CornerRadius="44" Background="#26FF4D4D" IsVisible="{Binding IsFailed}">
+                <PathIcon Data="{DynamicResource Icon.Error}" Width="42" Height="42" Foreground="{DynamicResource Brush.Danger}" />
+              </Border>
+            </Panel>
+            <TextBlock Text="{Binding StageTitle}" Classes="h1" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StageText}" Classes="body" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       IsVisible="{Binding StageText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ProgressBar Theme="{StaticResource TrackProgress}" Foreground="{DynamicResource Brush.Accent}" Minimum="0" Maximum="1" Value="{Binding StageProgress}"
+                         Width="420" Margin="0,4,0,0" IsVisible="{Binding !StageIndeterminate}" />
+
+            <Border Classes="danger" IsVisible="{Binding ShowDoNotUnplug}" Margin="0,8,0,0">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{DynamicResource Icon.Usb}" Width="18" Height="18" Foreground="#FF8A8A" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{x:Static vm:FirmwareStrings.DoNotUnplug}" TextWrapping="Wrap" FontSize="13.5" FontWeight="Medium" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <Button HorizontalAlignment="Center" Command="{Binding AbortCommand}" IsVisible="{Binding CanAbort}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{DynamicResource Icon.Stop}" Width="11" Height="11" />
+                <TextBlock Text="{x:Static vm:FirmwareStrings.Abort}" />
+              </StackPanel>
+            </Button>
+
+            <StackPanel Spacing="10" IsVisible="{Binding IsFailed}">
+              <TextBlock Text="{Binding FailText}" Classes="body" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextPrimary}" />
+              <TextBlock Text="{Binding FailGuidance}" Classes="caption" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                         IsVisible="{Binding FailGuidance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,0" IsVisible="{Binding IsFinished}">
+              <Button Classes="accent large" Content="{x:Static vm:FirmwareStrings.Done}" Command="{Binding DismissCommand}" IsVisible="{Binding IsSuccess}" />
+              <Button Classes="accent large" Content="{x:Static vm:FirmwareStrings.FailRetry}" Command="{Binding DismissCommand}" IsVisible="{Binding IsFailed}" />
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+      </Border>
+
+      <!-- No bar -->
+      <Border Classes="card" Padding="20,18" IsVisible="{Binding ShowOffline}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Classes="iconbadge" Background="{DynamicResource Brush.AccentSoft}" VerticalAlignment="Center">
+            <PathIcon Data="{DynamicResource Icon.Usb}" Width="20" Height="20" Foreground="{DynamicResource Brush.Accent}" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{x:Static vm:FirmwareStrings.OfflineTitle}" FontWeight="SemiBold" FontSize="14.5" />
+            <TextBlock Text="{x:Static vm:FirmwareStrings.OfflineText}" Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="2" Content="{x:Static vm:FirmwareStrings.OfflineAction}" Command="{Binding ConnectHelpCommand}" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <StackPanel Spacing="18" IsVisible="{Binding ShowMain}">
+        <!-- Installed version -->
+        <Border Classes="card hero" Padding="0" ClipToBounds="True">
+          <Panel>
+            <Border Background="{DynamicResource Brush.AccentGlow}" Opacity="0.35" IsHitTestVisible="False" IsVisible="{Binding HasUpdate}" />
+            <StackPanel Margin="28,26,28,26" Spacing="20">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{x:Static vm:FirmwareStrings.Installed}" Classes="overline" />
+                  <TextBlock Text="{Binding CurrentVersion}" Classes="version" />
+                  <TextBlock Text="{Binding BuildText}" Classes="caption" IsVisible="{Binding BuildText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+                <c:StatusChip Grid.Column="1" VerticalAlignment="Top" Text="{Binding ChipText}" DotBrush="{Binding ChipBrush, Converter={x:Static shell:Converters.Brush}}" />
+              </Grid>
+              <WrapPanel ItemSpacing="10" LineSpacing="10">
+                <Button Classes="accent large" Command="{Binding UpdateNowCommand}" IsVisible="{Binding HasUpdate}" IsEnabled="{Binding CanUpdateNow}">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <PathIcon Data="{DynamicResource Icon.Download}" Width="15" Height="15" />
+                    <TextBlock Text="{Binding UpdateNowText}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="large" Content="{x:Static vm:FirmwareStrings.WhatsNew}" Command="{Binding ShowChangelogCommand}" CommandParameter="{x:Null}" IsVisible="{Binding HasUpdate}" />
+                <Button Classes="large" Classes.ghost="{Binding HasUpdate}" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding CanCheck}" IsVisible="{Binding SelfUpdateSupported}">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Panel Width="15" Height="15">
+                      <PathIcon Data="{DynamicResource Icon.Refresh}" Width="15" Height="15" IsVisible="{Binding !IsChecking}" />
+                      <c:Spinner Width="15" Height="15" IsVisible="{Binding IsChecking}" />
+                    </Panel>
+                    <Panel>
+                      <TextBlock Text="{x:Static vm:FirmwareStrings.Check}" IsVisible="{Binding !IsChecking}" />
+                      <TextBlock Text="{x:Static vm:FirmwareStrings.Checking}" IsVisible="{Binding IsChecking}" />
+                    </Panel>
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+              <Border Classes="callout" IsVisible="{Binding ShowWifiCallout}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <PathIcon Data="{DynamicResource Icon.WifiOff}" Width="20" Height="20" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static vm:FirmwareStrings.NeedsWifiTitle}" FontWeight="SemiBold" FontSize="14" />
+                    <TextBlock Text="{x:Static vm:FirmwareStrings.NeedsWifiText}" Classes="caption" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="small" Content="{x:Static vm:FirmwareStrings.SetUpWifi}" Command="{Binding OpenWifiCommand}" Margin="14,0,0,0" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+              <Border Classes="callout" IsVisible="{Binding BatteryLow}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <PathIcon Data="{DynamicResource Icon.BatteryCharging}" Width="20" Height="20" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding BatteryText}" TextWrapping="Wrap" FontSize="13.5" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+              <TextBlock Text="{x:Static vm:FirmwareStrings.SelfUpdateUnsupported}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !SelfUpdateSupported}" />
+            </StackPanel>
+          </Panel>
+        </Border>
+
+        <!-- From a file -->
+        <c:SectionHeader Title="{x:Static vm:FirmwareStrings.FileTitle}" Description="{x:Static vm:FirmwareStrings.FileHelp}" />
+        <Border Classes="card" Padding="22,20">
+          <StackPanel Spacing="16">
+            <Border Classes="callout" IsVisible="{Binding IsBle}">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{DynamicResource Icon.Bluetooth}" Width="18" Height="18" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{x:Static vm:FirmwareStrings.FileBleBlocked}" TextWrapping="Wrap" FontSize="13.5" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconbadge" VerticalAlignment="Center">
+                <PathIcon Data="{DynamicResource Icon.Firmware}" Width="20" Height="20" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="14.5" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasFile}" />
+                <TextBlock Text="{Binding FileSize}" Classes="caption mono" IsVisible="{Binding HasFile}" />
+                <TextBlock Text="{x:Static vm:FirmwareStrings.FileNone}" FontWeight="SemiBold" FontSize="14.5" IsVisible="{Binding !HasFile}" />
+                <TextBlock Text="{x:Static vm:FirmwareStrings.FileNoneHelp}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasFile}" />
+              </StackPanel>
+              <Button Grid.Column="2" Command="{Binding ChooseFileCommand}" IsEnabled="{Binding !IsBle}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{DynamicResource Icon.Document}" Width="14" Height="14" />
+                  <Panel>
+                    <TextBlock Text="{x:Static vm:FirmwareStrings.FileChoose}" IsVisible="{Binding !HasFile}" />
+                    <TextBlock Text="{x:Static vm:FirmwareStrings.FileChooseAnother}" IsVisible="{Binding HasFile}" />
+                  </Panel>
+                </StackPanel>
+              </Button>
+            </Grid>
+
+            <StackPanel Spacing="14" IsVisible="{Binding HasFile}">
+              <Border Background="#0AFFFFFF" CornerRadius="14" Padding="16,12">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{x:Static vm:FirmwareStrings.FileSha}" Classes="overline" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsHashing}">
+                    <c:Spinner Width="14" Height="14" />
+                    <TextBlock Text="{x:Static vm:FirmwareStrings.FileHashing}" Classes="caption" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <SelectableTextBlock Text="{Binding FileSha}" FontFamily="{DynamicResource Font.Mono}" FontSize="13" TextWrapping="Wrap" IsVisible="{Binding !IsHashing}" />
+                  <TextBlock Text="{Binding ShaNote}" FontSize="12.5" Classes.ok="{Binding ShaMatches}" Classes.bad="{Binding !ShaMatches}" TextWrapping="Wrap" IsVisible="{Binding HasShaNote}" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="{Binding FileProblem}" FontSize="13" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" IsVisible="{Binding HasFileProblem}" />
+              <Border Classes="callout" IsVisible="{Binding ShowFileWifiWarning}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <PathIcon Data="{DynamicResource Icon.Alert}" Width="18" Height="18" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{x:Static vm:FirmwareStrings.FileWifiWarning}" TextWrapping="Wrap" FontSize="13.5" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <PathIcon Data="{DynamicResource Icon.BatteryCharging}" Width="16" Height="16" Foreground="{DynamicResource Brush.TextTertiary}" />
+                  <TextBlock Text="{Binding BatteryText}" Classes="caption" Classes.low="{Binding BatteryLow}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="accent" Command="{Binding InstallFileCommand}" IsEnabled="{Binding CanInstallFile}" Margin="12,0,0,0">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{DynamicResource Icon.Upload}" Width="14" Height="14" />
+                    <TextBlock Text="{x:Static vm:FirmwareStrings.FileInstall}" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </StackPanel>
+
+            <Border Classes="divider" Margin="0" />
+
+            <StackPanel Spacing="8">
+              <Button Classes="link" Command="{Binding LookOnlineCommand}" IsEnabled="{Binding !OnlineBusy}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{DynamicResource Icon.Globe}" Width="14" Height="14" />
+                  <TextBlock Text="{x:Static vm:FirmwareStrings.OnlineAction}" />
+                </StackPanel>
+              </Button>
+              <TextBlock Text="{x:Static vm:FirmwareStrings.OnlineHelp}" Classes="caption" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasOnlineStatus}" Margin="0,4,0,0">
+                <c:Spinner Width="14" Height="14" IsVisible="{Binding OnlineBusy}" />
+                <TextBlock Text="{Binding OnlineStatus}" FontSize="13.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </StackPanel>
+              <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding OnlineFound}">
+                <c:StatusChip Text="{Binding OnlineCompare}" />
+                <Button Classes="small" Content="{x:Static vm:FirmwareStrings.OnlineNotes}" Command="{Binding ShowOnlineNotesCommand}" />
+                <Button Classes="small accent" Command="{Binding DownloadOnlineCommand}" IsEnabled="{Binding !OnlineBusy}" IsVisible="{Binding OnlineCanDownload}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{DynamicResource Icon.Download}" Width="12" Height="12" />
+                    <TextBlock Text="{x:Static vm:FirmwareStrings.OnlineDownload}" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Automatic updates -->
+        <StackPanel Spacing="18" IsVisible="{Binding AutoSupported}">
+          <c:SectionHeader Title="{x:Static vm:FirmwareStrings.AutoTitle}" Description="{x:Static vm:FirmwareStrings.AutoHelp}" />
+          <Border Classes="list">
+            <StackPanel>
+              <c:SettingRow Icon="{DynamicResource Icon.Sparkles}" Title="{x:Static vm:FirmwareStrings.AutoToggle}">
+                <ToggleSwitch IsChecked="{Binding AutoEnabled}" />
+              </c:SettingRow>
+              <Border Classes="divider" />
+              <c:SettingRow Icon="{DynamicResource Icon.Moon}" Title="{x:Static vm:FirmwareStrings.AutoWindow}" Description="{x:Static vm:FirmwareStrings.AutoWindowHelp}" IsEnabled="{Binding AutoEnabled}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <ComboBox ItemsSource="{Binding WindowTimes}" SelectedIndex="{Binding WindowStartIndex}" MinWidth="104" FontFamily="{DynamicResource Font.Mono}" MaxDropDownHeight="280" />
+                  <TextBlock Text="{x:Static vm:FirmwareStrings.AutoWindowAnd}" Classes="caption" VerticalAlignment="Center" />
+                  <ComboBox ItemsSource="{Binding WindowTimes}" SelectedIndex="{Binding WindowEndIndex}" MinWidth="104" FontFamily="{DynamicResource Font.Mono}" MaxDropDownHeight="280" />
+                </StackPanel>
+              </c:SettingRow>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Details -->
+        <c:SectionHeader Title="{x:Static vm:FirmwareStrings.DetailsTitle}" />
+        <Border Classes="list" Padding="8,6">
+          <ItemsControl ItemsSource="{Binding Details}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DetailRow">
+                <Border Classes="detail">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Brush.TextSecondary}" FontSize="13.5" VerticalAlignment="Center" />
+                    <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" Classes.mono="{Binding Mono}" FontSize="13.5" VerticalAlignment="Center"
+                                         TextTrimming="CharacterEllipsis" MaxWidth="420" Margin="16,0,0,0" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.version">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+      <Setter Property="FontSize" Value="44" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="LetterSpacing" Value="-1" />
+    </Style>
+    <Style Selector="Border.danger">
+      <Setter Property="Background" Value="#33E5484D" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="16,12" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.detail">
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.HairlineSoft}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="ContentPresenter:nth-last-child(1) > Border.detail">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="TextBlock.low"><Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" /></Style>
+    <Style Selector="TextBlock.ok"><Setter Property="Foreground" Value="{DynamicResource Brush.Success}" /></Style>
+    <Style Selector="TextBlock.bad"><Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" /></Style>
+  </UserControl.Styles>
+</UserControl>

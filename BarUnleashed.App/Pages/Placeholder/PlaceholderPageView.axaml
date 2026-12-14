@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Placeholder"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             xmlns:app="using:BarUnleashed.App"
+             x:Class="BarUnleashed.App.Pages.Placeholder.PlaceholderPageView"
+             x:DataType="vm:PlaceholderPageViewModel">
+  <Grid>
+    <Border Background="{DynamicResource Brush.AccentGlow}" Height="320" VerticalAlignment="Top" Opacity="0.6" />
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18" MaxWidth="440" Margin="32">
+      <Border Width="76" Height="76" CornerRadius="24" Background="{DynamicResource Brush.Card}" HorizontalAlignment="Center">
+        <PathIcon Data="{Binding Icon, Converter={x:Static shell:Converters.Icon}}" Width="34" Height="34" Foreground="{DynamicResource Brush.Accent}" />
+      </Border>
+      <TextBlock Text="{Binding Headline}" Classes="h1" TextAlignment="Center" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Static app:Strings.PlaceholderText}" Classes="body" TextAlignment="Center" />
+      <Button Classes="accent" Content="{x:Static app:Strings.PlaceholderBack}" Command="{Binding GoHomeCommand}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+    </StackPanel>
+  </Grid>
+</UserControl>

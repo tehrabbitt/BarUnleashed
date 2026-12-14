@@ -1,0 +1,48 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Apps"
+             x:Class="BarUnleashed.App.Pages.Apps.AppUrlInstallView"
+             x:DataType="vm:AppUrlInstallViewModel">
+  <StackPanel Spacing="16">
+    <TextBlock Text="{x:Static vm:AppsStrings.UrlIntro}" Classes="body" />
+    <StackPanel Classes="input">
+      <TextBlock Text="{x:Static vm:AppsStrings.UrlAddress}" Classes="overline" />
+      <TextBox Text="{Binding Url}" Classes="mono" PlaceholderText="https://example.com/app.tgz" />
+      <TextBlock Text="{Binding UrlError}" Classes="err" IsVisible="{Binding UrlError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="2*,16,*">
+      <StackPanel Classes="input">
+        <TextBlock Text="{x:Static vm:AppsStrings.UrlAppId}" Classes="overline" />
+        <TextBox Text="{Binding AppId}" Classes="mono" PlaceholderText="{x:Static vm:AppsStrings.UrlAppIdHint}" />
+        <TextBlock Text="{Binding AppIdError}" Classes="err" IsVisible="{Binding AppIdError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Classes="input">
+        <TextBlock Text="{x:Static vm:AppsStrings.UrlVersion}" Classes="overline" />
+        <TextBox Text="{Binding Version}" Classes="mono" PlaceholderText="x.y.z" />
+        <TextBlock Text="{Binding VersionError}" Classes="err" IsVisible="{Binding VersionError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </Grid>
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,4,0,0">
+      <Button Content="{x:Static vm:AppsStrings.Cancel}" Command="{Binding CancelCommand}" />
+      <Button Classes="accent" Content="{x:Static vm:AppsStrings.UrlQueue}" Command="{Binding SendCommand}" IsEnabled="{Binding CanSend}" />
+    </StackPanel>
+  </StackPanel>
+  <UserControl.Styles>
+    <Style Selector="TextBox.mono">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    </Style>
+    <Style Selector="StackPanel.input">
+      <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="StackPanel.input > TextBlock.overline">
+      <Setter Property="Margin" Value="6,0,0,0" />
+    </Style>
+    <Style Selector="TextBlock.err">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="6,0,0,0" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

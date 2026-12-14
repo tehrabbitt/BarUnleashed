@@ -1,0 +1,99 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Lan"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             x:Class="BarUnleashed.App.Pages.Lan.LanConnectView"
+             x:DataType="vm:LanConnectViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <PathIcon Data="{DynamicResource Icon.Network}" Width="15" Height="15" Foreground="{DynamicResource Brush.TextTertiary}" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding Address}" Classes="mono caption" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsChecking}">
+      <c:Spinner Width="18" Height="18" />
+      <TextBlock Text="{Binding Message}" Classes="caption" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <!-- password -->
+    <StackPanel Spacing="8" IsVisible="{Binding ShowSecret}">
+      <TextBlock Classes="overline" Text="{x:Static vm:LanStrings.SheetSecretLabel}" Margin="6,0,0,0" />
+      <TextBox Text="{Binding Secret}" PasswordChar="&#x2022;" MaxLength="64" Classes.bad="{Binding IsWrong}" IsEnabled="{Binding !IsChecking}" />
+      <TextBlock Text="{Binding Message}" Classes="caption" TextWrapping="Wrap" Margin="6,0,0,0" IsVisible="{Binding !IsWrong}" />
+    </StackPanel>
+    <Border Classes="error" IsVisible="{Binding IsWrong}">
+      <Grid ColumnDefinitions="Auto,*">
+        <PathIcon Data="{DynamicResource Icon.Error}" Width="16" Height="16" Foreground="{DynamicResource Brush.Danger}" VerticalAlignment="Top" Margin="0,1,10,0" />
+        <TextBlock Grid.Column="1" Text="{x:Static vm:LanStrings.SheetWrong}" FontSize="13" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+
+    <!-- locked -->
+    <StackPanel Spacing="14" IsVisible="{Binding IsLocked}">
+      <Border Classes="stateicon warn"><PathIcon Data="{DynamicResource Icon.Lock}" Width="24" Height="24" /></Border>
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Static vm:LanStrings.SheetLockedTitle}" Classes="h3" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Message}" Classes="body" FontSize="13.5" TextWrapping="Wrap" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- unreachable / failed -->
+    <StackPanel Spacing="14" IsVisible="{Binding IsUnreachable}">
+      <Border Classes="stateicon warn"><PathIcon Data="{DynamicResource Icon.WifiOff}" Width="24" Height="24" /></Border>
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Static vm:LanStrings.SheetUnreachableTitle}" Classes="h3" />
+        <TextBlock Text="{Binding Message}" Classes="body" FontSize="13.5" TextWrapping="Wrap" />
+      </StackPanel>
+    </StackPanel>
+    <Border Classes="error" IsVisible="{Binding IsFailed}">
+      <TextBlock Text="{Binding Message}" FontSize="13" TextWrapping="Wrap" />
+    </Border>
+
+    <!-- connected -->
+    <StackPanel Spacing="14" IsVisible="{Binding IsConnected}">
+      <Border Classes="stateicon good"><PathIcon Data="{DynamicResource Icon.Check}" Width="24" Height="24" /></Border>
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Static vm:LanStrings.SheetConnectedTitle}" Classes="h3" />
+        <TextBlock Text="{Binding Message}" Classes="body" FontSize="13.5" TextWrapping="Wrap" />
+      </StackPanel>
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="{x:Static vm:LanStrings.SheetCancel}" Command="{Binding CancelCommand}" IsVisible="{Binding !IsConnected}" />
+      <Button Content="{x:Static vm:LanStrings.SheetRetry}" Command="{Binding RetryCommand}" IsVisible="{Binding ShowRetry}" />
+      <Button Classes="accent" Content="{x:Static vm:LanStrings.SheetConnect}" Command="{Binding SubmitCommand}" IsEnabled="{Binding CanSubmit}"
+              IsVisible="{Binding ShowConnectButton}" IsDefault="True" />
+      <Button Classes="accent" Content="{x:Static vm:LanStrings.SheetClose}" Command="{Binding DoneCommand}" IsVisible="{Binding IsConnected}" />
+    </StackPanel>
+  </StackPanel>
+
+  <UserControl.Styles>
+    <Style Selector="TextBox.bad">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+    </Style>
+    <Style Selector="Border.error">
+      <Setter Property="Background" Value="#2A1414" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,12" />
+    </Style>
+    <Style Selector="Border.stateicon">
+      <Setter Property="Width" Value="52" />
+      <Setter Property="Height" Value="52" />
+      <Setter Property="CornerRadius" Value="26" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.stateicon.warn">
+      <Setter Property="Background" Value="#33FFB020" />
+    </Style>
+    <Style Selector="Border.stateicon.warn PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+    </Style>
+    <Style Selector="Border.stateicon.good">
+      <Setter Property="Background" Value="#3300AC34" />
+    </Style>
+    <Style Selector="Border.stateicon.good PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Success}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

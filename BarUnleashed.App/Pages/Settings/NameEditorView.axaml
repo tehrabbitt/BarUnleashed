@@ -1,0 +1,27 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Settings"
+             x:Class="BarUnleashed.App.Pages.Settings.NameEditorView"
+             x:DataType="vm:NameEditorViewModel">
+  <StackPanel Spacing="16">
+    <TextBlock Text="{x:Static vm:SettingsStrings.NameEditHelp}" Classes="body" TextWrapping="Wrap" />
+    <StackPanel Spacing="8">
+      <TextBox Text="{Binding Text}" FontSize="16" MinHeight="44" Padding="14,10" PlaceholderText="{x:Static vm:SettingsStrings.Name}" />
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasError}">
+          <PathIcon Data="{DynamicResource Icon.Alert}" Width="14" Height="14" Foreground="{DynamicResource Brush.Danger}" VerticalAlignment="Top" Margin="0,2,0,0" />
+          <TextBlock Text="{Binding Error}" FontSize="12.5" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" MaxWidth="330" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding Counter}" Classes="caption mono" Classes.over="{Binding IsOverLimit}" VerticalAlignment="Top" Margin="12,0,4,0" />
+      </Grid>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Classes="ghost" Content="{x:Static vm:SettingsStrings.Cancel}" Command="{Binding CancelCommand}" />
+      <Button Classes="accent" Content="{x:Static vm:SettingsStrings.NameSave}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+  <UserControl.Styles>
+    <Style Selector="TextBlock.over"><Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" /></Style>
+  </UserControl.Styles>
+</UserControl>

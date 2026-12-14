@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/BarUnleashed.App.Tests/BarUnleashed.App.Tests.csproj" />
+    <Project Path="tests/BarUnleashed.Automation.Tests/BarUnleashed.Automation.Tests.csproj" />
+    <Project Path="tests/BarUnleashed.Ble.Tests/BarUnleashed.Ble.Tests.csproj" />
+    <Project Path="tests/BarUnleashed.Core.Tests/BarUnleashed.Core.Tests.csproj" />
+    <Project Path="tests/BarUnleashed.Integration.Tests/BarUnleashed.Integration.Tests.csproj" />
+    <Project Path="tests/BarUnleashed.Link.Tests/BarUnleashed.Link.Tests.csproj" />
+  </Folder>
+  <Project Path="BarUnleashed.App/BarUnleashed.App.csproj" />
+  <Project Path="BarUnleashed.Automation/BarUnleashed.Automation.csproj" />
+  <Project Path="BarUnleashed.Ble.Windows/BarUnleashed.Ble.Windows.csproj" />
+  <Project Path="BarUnleashed.Ble/BarUnleashed.Ble.csproj" />
+  <Project Path="BarUnleashed.Core/BarUnleashed.Core.csproj" />
+  <Project Path="BarUnleashed.Link/BarUnleashed.Link.csproj" />
+  <Project Path="BarUnleashed.Simulator/BarUnleashed.Simulator.csproj" />
+</Solution>

@@ -1,0 +1,107 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Palette -->
+  <Color x:Key="Color.Base">#212121</Color>
+  <Color x:Key="Color.Card">#151515</Color>
+  <Color x:Key="Color.CardRaised">#1B1B1B</Color>
+  <Color x:Key="Color.Control">#2B2B2B</Color>
+  <Color x:Key="Color.ControlHover">#363636</Color>
+  <Color x:Key="Color.ControlPressed">#404040</Color>
+  <Color x:Key="Color.Hairline">#33FFFFFF</Color>
+  <Color x:Key="Color.HairlineSoft">#14FFFFFF</Color>
+  <Color x:Key="Color.Accent">#FF5C16</Color>
+  <Color x:Key="Color.AccentHover">#FF7638</Color>
+  <Color x:Key="Color.AccentPressed">#E64F0E</Color>
+  <Color x:Key="Color.AccentSoft">#26FF5C16</Color>
+  <Color x:Key="Color.Work">#FC1100</Color>
+  <Color x:Key="Color.Rest">#00AC34</Color>
+  <Color x:Key="Color.Navy">#0E1448</Color>
+  <Color x:Key="Color.Purple">#8A2BE2</Color>
+  <Color x:Key="Color.PurpleSoft">#338A2BE2</Color>
+  <Color x:Key="Color.Warning">#FFB224</Color>
+  <Color x:Key="Color.Danger">#FF4D4D</Color>
+  <Color x:Key="Color.Success">#2BD46A</Color>
+  <Color x:Key="Color.TextPrimary">#FFFFFF</Color>
+  <Color x:Key="Color.TextSecondary">#B3FFFFFF</Color>
+  <Color x:Key="Color.TextTertiary">#7AFFFFFF</Color>
+  <Color x:Key="Color.TextDisabled">#4DFFFFFF</Color>
+
+  <SolidColorBrush x:Key="Brush.Base" Color="{StaticResource Color.Base}" />
+  <SolidColorBrush x:Key="Brush.Card" Color="{StaticResource Color.Card}" />
+  <SolidColorBrush x:Key="Brush.CardRaised" Color="{StaticResource Color.CardRaised}" />
+  <SolidColorBrush x:Key="Brush.Control" Color="{StaticResource Color.Control}" />
+  <SolidColorBrush x:Key="Brush.ControlHover" Color="{StaticResource Color.ControlHover}" />
+  <SolidColorBrush x:Key="Brush.ControlPressed" Color="{StaticResource Color.ControlPressed}" />
+  <SolidColorBrush x:Key="Brush.Hairline" Color="{StaticResource Color.Hairline}" />
+  <SolidColorBrush x:Key="Brush.HairlineSoft" Color="{StaticResource Color.HairlineSoft}" />
+  <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+  <SolidColorBrush x:Key="Brush.AccentHover" Color="{StaticResource Color.AccentHover}" />
+  <SolidColorBrush x:Key="Brush.AccentPressed" Color="{StaticResource Color.AccentPressed}" />
+  <SolidColorBrush x:Key="Brush.AccentSoft" Color="{StaticResource Color.AccentSoft}" />
+  <SolidColorBrush x:Key="Brush.Work" Color="{StaticResource Color.Work}" />
+  <SolidColorBrush x:Key="Brush.Rest" Color="{StaticResource Color.Rest}" />
+  <SolidColorBrush x:Key="Brush.Purple" Color="{StaticResource Color.Purple}" />
+  <SolidColorBrush x:Key="Brush.PurpleSoft" Color="{StaticResource Color.PurpleSoft}" />
+  <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
+  <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
+  <SolidColorBrush x:Key="Brush.Success" Color="{StaticResource Color.Success}" />
+  <SolidColorBrush x:Key="Brush.TextPrimary" Color="{StaticResource Color.TextPrimary}" />
+  <SolidColorBrush x:Key="Brush.TextSecondary" Color="{StaticResource Color.TextSecondary}" />
+  <SolidColorBrush x:Key="Brush.TextTertiary" Color="{StaticResource Color.TextTertiary}" />
+  <SolidColorBrush x:Key="Brush.TextDisabled" Color="{StaticResource Color.TextDisabled}" />
+  <SolidColorBrush x:Key="Brush.Scrim" Color="#B3000000" />
+
+  <LinearGradientBrush x:Key="Brush.WorkGradient" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Offset="0" Color="#900606" />
+    <GradientStop Offset="1" Color="#430303" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.RestGradient" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Offset="0" Color="#416605" />
+    <GradientStop Offset="1" Color="#0D1500" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.FinishedGradient" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Offset="0" Color="#000000" />
+    <GradientStop Offset="1" Color="#0E1448" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.PausedGradient" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Offset="0" Color="#3A3A3A" />
+    <GradientStop Offset="1" Color="#161616" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.HeroGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#1E1A18" />
+    <GradientStop Offset="0.55" Color="#161616" />
+    <GradientStop Offset="1" Color="#121212" />
+  </LinearGradientBrush>
+  <RadialGradientBrush x:Key="Brush.AccentGlow" GradientOrigin="50%,0%" Center="50%,0%" RadiusX="80%" RadiusY="90%">
+    <GradientStop Offset="0" Color="#33FF5C16" />
+    <GradientStop Offset="1" Color="#00FF5C16" />
+  </RadialGradientBrush>
+
+  <!-- Type -->
+  <FontFamily x:Key="Font.Ui">fonts:Inter#Inter, $Default</FontFamily>
+  <FontFamily x:Key="Font.Mono">avares://BarUnleashed/Assets/Fonts#JetBrains Mono</FontFamily>
+
+  <!-- Shape -->
+  <CornerRadius x:Key="Radius.Card">20</CornerRadius>
+  <CornerRadius x:Key="Radius.Inner">14</CornerRadius>
+  <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
+  <Thickness x:Key="Pad.Card">20</Thickness>
+
+  <!-- Fluent accent override -->
+  <Color x:Key="SystemAccentColor">#FF5C16</Color>
+  <Color x:Key="SystemAccentColorDark1">#E64F0E</Color>
+  <Color x:Key="SystemAccentColorDark2">#C2410A</Color>
+  <Color x:Key="SystemAccentColorDark3">#9C3407</Color>
+  <Color x:Key="SystemAccentColorLight1">#FF7638</Color>
+  <Color x:Key="SystemAccentColorLight2">#FF915C</Color>
+  <Color x:Key="SystemAccentColorLight3">#FFAD85</Color>
+
+  <!-- Rabbit glyph, original drawing -->
+  <StreamGeometry x:Key="Glyph.Rabbit">F1 M7.25,1.17 A2.1,5.6 -14 1 1 9.95,12.03 A2.1,5.6 -14 1 1 7.25,1.17 Z M16.02,0.19 A2.1,5.9 10 1 1 13.98,11.81 A2.1,5.9 10 1 1 16.02,0.19 Z M5.60,15.60 A6.4,6.4 0 1 1 18.40,15.60 A6.4,6.4 0 1 1 5.60,15.60 Z</StreamGeometry>
+  <StreamGeometry x:Key="Glyph.RabbitEye">M13.35,14.60 A1.05,1.05 0 1 1 15.45,14.60 A1.05,1.05 0 1 1 13.35,14.60 Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Infinity">F0 M6.5,7.5 C4,7.5 2,9.5 2,12 C2,14.5 4,16.5 6.5,16.5 C8.6,16.5 10.2,15 12,13.2 C13.8,15 15.4,16.5 17.5,16.5 C20,16.5 22,14.5 22,12 C22,9.5 20,7.5 17.5,7.5 C15.4,7.5 13.8,9 12,10.8 C10.2,9 8.6,7.5 6.5,7.5 Z M6.5,9.5 C7.8,9.5 9,10.6 10.6,12 C9,13.4 7.8,14.5 6.5,14.5 C5.1,14.5 4,13.4 4,12 C4,10.6 5.1,9.5 6.5,9.5 Z M17.5,9.5 C18.9,9.5 20,10.6 20,12 C20,13.4 18.9,14.5 17.5,14.5 C16.2,14.5 15,13.4 13.4,12 C15,10.6 16.2,9.5 17.5,9.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Minimize">M5,11.25 H19 V12.75 H5 Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Maximize">F0 M6,6 H18 V18 H6 Z M7.5,7.5 V16.5 H16.5 V7.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Minus">M5,11 H19 V13 H5 Z</StreamGeometry>
+</ResourceDictionary>

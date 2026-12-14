@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package BSB_State;
+option csharp_namespace = "BarUnleashed.Link.Proto";
+
+message AudioVolume {
+    uint32 volume = 1;
+}

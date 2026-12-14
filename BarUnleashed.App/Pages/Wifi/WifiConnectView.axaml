@@ -1,0 +1,112 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Wifi"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             x:Class="BarUnleashed.App.Pages.Wifi.WifiConnectView"
+             x:DataType="vm:WifiConnectViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Classes="field" IsVisible="{Binding IsHidden}">
+      <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.FieldName}" />
+      <TextBox Text="{Binding Ssid}" MaxLength="32" PlaceholderText="{x:Static vm:WifiStrings.FieldNamePlaceholder}" IsEnabled="{Binding IsIdle}" />
+    </StackPanel>
+    <StackPanel Classes="field" IsVisible="{Binding IsHidden}">
+      <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.FieldSecurity}" />
+      <ComboBox ItemsSource="{Binding SecurityOptions}" SelectedItem="{Binding SelectedSecurity}" HorizontalAlignment="Stretch" IsEnabled="{Binding IsIdle}" />
+    </StackPanel>
+
+    <StackPanel Classes="field" IsVisible="{Binding NeedsPassword}">
+      <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.FieldPassword}" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Text="{Binding Password}" PasswordChar="{Binding PasswordChar}" MaxLength="64" Classes.bad="{Binding IsWrongPassword}"
+                 PlaceholderText="{x:Static vm:WifiStrings.FieldPasswordPlaceholder}" IsEnabled="{Binding IsIdle}" />
+        <Button Grid.Column="1" Classes="ghost small" Content="{Binding RevealText}" Command="{Binding ToggleRevealCommand}" Margin="8,0,0,0" MinWidth="64" />
+      </Grid>
+      <TextBlock Text="{Binding PasswordRule}" Classes="caption" Margin="6,0,0,0"
+                 IsVisible="{Binding PasswordError, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+      <TextBlock Text="{Binding PasswordError}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" Margin="6,0,0,0"
+                 IsVisible="{Binding PasswordError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+    <Border Classes="note" IsVisible="{Binding IsOpen}">
+      <Grid ColumnDefinitions="Auto,*">
+        <PathIcon Data="{DynamicResource Icon.Info}" Width="16" Height="16" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Top" Margin="0,1,10,0" />
+        <TextBlock Grid.Column="1" Text="{x:Static vm:WifiStrings.OpenNote}" Classes="caption" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+
+    <Border Classes="group" Padding="4,2" IsVisible="{Binding IsAdvanced}">
+      <StackPanel>
+        <c:SettingRow Icon="{DynamicResource Icon.Network}" Title="{x:Static vm:WifiStrings.AdvancedIp}" Description="{x:Static vm:WifiStrings.AdvancedIpHelp}">
+          <ToggleSwitch IsChecked="{Binding UseStaticIp}" IsEnabled="{Binding IsIdle}" />
+        </c:SettingRow>
+        <StackPanel Spacing="12" Margin="16,4,16,16" IsVisible="{Binding UseStaticIp}">
+          <WrapPanel ItemSpacing="12" LineSpacing="12">
+            <StackPanel Classes="field" Width="200">
+              <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.FieldAddress}" />
+              <TextBox Text="{Binding StaticAddress}" Classes="mono" PlaceholderText="192.168.1.50" IsEnabled="{Binding IsIdle}" />
+            </StackPanel>
+            <StackPanel Classes="field" Width="200">
+              <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.FieldMask}" />
+              <TextBox Text="{Binding StaticMask}" Classes="mono" IsEnabled="{Binding IsIdle}" />
+            </StackPanel>
+            <StackPanel Classes="field" Width="200">
+              <TextBlock Classes="overline" Text="{x:Static vm:WifiStrings.FieldGateway}" />
+              <TextBox Text="{Binding StaticGateway}" Classes="mono" PlaceholderText="192.168.1.1" IsEnabled="{Binding IsIdle}" />
+            </StackPanel>
+          </WrapPanel>
+          <TextBlock Text="{Binding IpError}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap"
+                     IsVisible="{Binding IpError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="callout" IsVisible="{Binding ViaLan}">
+      <Grid ColumnDefinitions="Auto,*">
+        <PathIcon Data="{DynamicResource Icon.Alert}" Width="16" Height="16" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,1,10,0" />
+        <TextBlock Grid.Column="1" Text="{x:Static vm:WifiStrings.LanJoinWarning}" FontSize="13" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+
+    <Border Classes="error" IsVisible="{Binding HasError}">
+      <Grid ColumnDefinitions="Auto,*">
+        <PathIcon Data="{DynamicResource Icon.Error}" Width="16" Height="16" Foreground="{DynamicResource Brush.Danger}" VerticalAlignment="Top" Margin="0,1,10,0" />
+        <TextBlock Grid.Column="1" Text="{Binding Error}" FontSize="13" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+
+    <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsJoining}">
+      <c:Spinner Width="18" Height="18" />
+      <TextBlock Text="{x:Static vm:WifiStrings.Joining}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="{x:Static vm:WifiStrings.Cancel}" Command="{Binding CancelCommand}" />
+      <Button Classes="accent" Content="{x:Static vm:WifiStrings.Join}" Command="{Binding JoinCommand}" IsEnabled="{Binding CanJoin}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+
+  <UserControl.Styles>
+    <Style Selector="StackPanel.field">
+      <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="StackPanel.field > TextBlock.overline">
+      <Setter Property="Margin" Value="6,0,0,0" />
+    </Style>
+    <Style Selector="TextBox.bad">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+    </Style>
+    <Style Selector="TextBox.mono">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    </Style>
+    <Style Selector="Border.note">
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,12" />
+    </Style>
+    <Style Selector="Border.error">
+      <Setter Property="Background" Value="#2A1414" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,12" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

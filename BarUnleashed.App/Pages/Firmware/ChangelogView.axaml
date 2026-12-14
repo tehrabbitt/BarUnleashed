@@ -1,0 +1,10 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Firmware"
+             x:Class="BarUnleashed.App.Pages.Firmware.ChangelogView"
+             x:DataType="vm:ChangelogViewModel">
+  <Border Background="#0AFFFFFF" CornerRadius="16" Padding="18,16">
+    <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" LineHeight="22" Foreground="{DynamicResource Brush.TextSecondary}" />
+  </Border>
+</UserControl>

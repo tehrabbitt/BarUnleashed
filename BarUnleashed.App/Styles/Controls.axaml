@@ -1,0 +1,414 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="using:BarUnleashed.App.Controls">
+
+  <!-- Buttons: one theme for every Button, look chosen by classes -->
+  <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+    <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+    <Setter Property="Padding" Value="18,9" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderBrush="{DynamicResource Brush.Purple}" BorderThickness="2" CornerRadius="14" Margin="-3" />
+      </FocusAdornerTemplate>
+    </Setter>
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+        <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="PART_ContentPresenter"
+                          Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}"
+                          CornerRadius="{TemplateBinding CornerRadius}"
+                          Padding="{TemplateBinding Padding}"
+                          Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          Foreground="{TemplateBinding Foreground}"
+                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                          RecognizesAccessKey="True" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Brush.ControlHover}" /></Style>
+    <Style Selector="^:pressed"><Setter Property="Background" Value="{DynamicResource Brush.ControlPressed}" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.4" /></Style>
+
+    <Style Selector="^.accent">
+      <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="^.accent:pointerover"><Setter Property="Background" Value="{DynamicResource Brush.AccentHover}" /></Style>
+    <Style Selector="^.accent:pressed"><Setter Property="Background" Value="{DynamicResource Brush.AccentPressed}" /></Style>
+
+    <Style Selector="^.danger"><Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" /></Style>
+    <Style Selector="^.destructive">
+      <Setter Property="Background" Value="#D93636" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="^.destructive:pointerover"><Setter Property="Background" Value="#E54848" /></Style>
+    <Style Selector="^.destructive:pressed"><Setter Property="Background" Value="#C02C2C" /></Style>
+
+    <Style Selector="^.ghost">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    </Style>
+    <Style Selector="^.ghost:pointerover">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    </Style>
+    <Style Selector="^.ghost:pressed"><Setter Property="Background" Value="#22FFFFFF" /></Style>
+
+    <Style Selector="^.glass">
+      <Setter Property="Background" Value="#26FFFFFF" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="^.glass:pointerover"><Setter Property="Background" Value="#3DFFFFFF" /></Style>
+    <Style Selector="^.glass:pressed"><Setter Property="Background" Value="#4DFFFFFF" /></Style>
+
+    <Style Selector="^.solidwhite">
+      <Setter Property="Background" Value="#FFFFFF" />
+      <Setter Property="Foreground" Value="#111111" />
+    </Style>
+    <Style Selector="^.solidwhite:pointerover"><Setter Property="Background" Value="#E8E8E8" /></Style>
+    <Style Selector="^.solidwhite:pressed"><Setter Property="Background" Value="#D0D0D0" /></Style>
+
+    <Style Selector="^.large">
+      <Setter Property="Padding" Value="28,14" />
+      <Setter Property="FontSize" Value="16" />
+    </Style>
+    <Style Selector="^.small">
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="^.icon">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+    </Style>
+    <Style Selector="^.round">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="64" />
+      <Setter Property="Height" Value="64" />
+    </Style>
+    <Style Selector="^.caption">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    </Style>
+    <Style Selector="^.caption:pointerover"><Setter Property="Background" Value="#1FFFFFFF" /></Style>
+    <Style Selector="^.caption.close:pointerover">
+      <Setter Property="Background" Value="#E81123" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="^.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="^.link:pointerover"><Setter Property="Background" Value="Transparent" /><Setter Property="Opacity" Value="0.8" /></Style>
+
+    <!-- Clickable card -->
+    <Style Selector="^.tile">
+      <Setter Property="Background" Value="{DynamicResource Brush.Card}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Card}" />
+      <Setter Property="Padding" Value="18" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="^.tile:pointerover"><Setter Property="Background" Value="#1D1D1D" /></Style>
+    <Style Selector="^.tile:pressed"><Setter Property="Background" Value="#242424" /></Style>
+
+    <!-- Navigation rail entry -->
+    <Style Selector="^.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="^.nav:pointerover">
+      <Setter Property="Background" Value="#12FFFFFF" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    </Style>
+    <Style Selector="^.nav.selected">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Advanced mode toggle: pill with the purple indicator -->
+  <ControlTheme x:Key="AdvancedToggle" TargetType="ToggleButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextTertiary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.HairlineSoft}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+    <Setter Property="Padding" Value="10,5,12,5" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.2" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Panel Width="10" Height="10" VerticalAlignment="Center">
+              <Ellipse Name="Glow" Width="10" Height="10" Fill="{DynamicResource Brush.Purple}" Opacity="0" />
+              <Ellipse Name="Dot" Width="6" Height="6" Fill="{DynamicResource Brush.TextDisabled}" />
+            </Panel>
+            <TextBlock Text="{TemplateBinding Content}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" /></Style>
+    <Style Selector="^:checked">
+      <Setter Property="Background" Value="{DynamicResource Brush.PurpleSoft}" />
+      <Setter Property="BorderBrush" Value="#808A2BE2" />
+      <Setter Property="Foreground" Value="#E5D4FF" />
+    </Style>
+    <Style Selector="^:checked /template/ Ellipse#Dot"><Setter Property="Fill" Value="#C9A0FF" /></Style>
+    <Style Selector="^:checked /template/ Ellipse#Glow"><Setter Property="Opacity" Value="0.45" /></Style>
+  </ControlTheme>
+
+  <!-- Toggle switch: pill track, sliding knob -->
+  <ControlTheme x:Key="{x:Type ToggleSwitch}" TargetType="ToggleSwitch">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Background" Value="#33FFFFFF" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="KnobTransitions">
+      <Transitions><DoubleTransition Property="Canvas.Left" Duration="0:0:0.18" Easing="CubicEaseOut" /></Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Track" Width="44" Height="26" CornerRadius="13" Background="{TemplateBinding Background}">
+          <Border.Transitions>
+            <Transitions><BrushTransition Property="Background" Duration="0:0:0.18" /></Transitions>
+          </Border.Transitions>
+          <Canvas Name="PART_SwitchKnob" Width="18" Height="26" HorizontalAlignment="Left">
+            <Panel Name="PART_MovingKnobs" Width="26" Height="26">
+              <Ellipse Width="20" Height="20" Fill="#FFFFFF" />
+            </Panel>
+          </Canvas>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="Background" Value="#4DFFFFFF" /></Style>
+    <Style Selector="^:checked"><Setter Property="Background" Value="{DynamicResource Brush.Accent}" /></Style>
+    <Style Selector="^:checked:pointerover"><Setter Property="Background" Value="{DynamicResource Brush.AccentHover}" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.4" /></Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:SettingRow}" TargetType="c:SettingRow">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Right" />
+    <Setter Property="Cursor" Value="Arrow" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+            <Border Name="IconBox" Width="34" Height="34" CornerRadius="10" Background="#1FFFFFFF" Margin="0,0,14,0"
+                    IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center">
+              <PathIcon Data="{TemplateBinding Icon}" Width="18" Height="18" Foreground="{DynamicResource Brush.TextPrimary}" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{TemplateBinding Title}" FontSize="14" FontWeight="Medium" TextWrapping="Wrap" />
+              <TextBlock Text="{TemplateBinding Description}" FontSize="12.5" Foreground="{DynamicResource Brush.TextTertiary}" TextWrapping="Wrap"
+                         IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+            <TextBlock Name="ValueText" Grid.Column="2" Text="{TemplateBinding Value}" VerticalAlignment="Center" Margin="12,0,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxWidth="340"
+                       IsVisible="{TemplateBinding Value, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ContentPresenter Grid.Column="3" Content="{TemplateBinding Content}" VerticalAlignment="Center" Margin="12,0,0,0"
+                              IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <PathIcon Grid.Column="4" Data="{DynamicResource Icon.ChevronRight}" Width="16" Height="16" Margin="8,0,0,0"
+                      Foreground="{DynamicResource Brush.TextTertiary}" IsVisible="{TemplateBinding ShowChevron}" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^[ShowChevron=True]"><Setter Property="Cursor" Value="Hand" /></Style>
+    <Style Selector="^[ShowChevron=True]:pointerover"><Setter Property="Background" Value="#0FFFFFFF" /></Style>
+    <Style Selector="^[MonoValue=True] /template/ TextBlock#ValueText"><Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" /></Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:SectionHeader}" TargetType="c:SectionHeader">
+    <Setter Property="Margin" Value="4,8,4,10" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="3" VerticalAlignment="Center">
+            <TextBlock Text="{TemplateBinding Title}" FontSize="17" FontWeight="SemiBold" />
+            <TextBlock Text="{TemplateBinding Description}" FontSize="13" Foreground="{DynamicResource Brush.TextTertiary}" TextWrapping="Wrap"
+                       IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:StatusChip}" TargetType="c:StatusChip">
+    <Setter Property="Background" Value="#14FFFFFF" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Ellipse Width="7" Height="7" Fill="{TemplateBinding DotBrush}" VerticalAlignment="Center"
+                     IsVisible="{TemplateBinding DotBrush, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <PathIcon Data="{TemplateBinding Icon}" Width="14" Height="14" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"
+                      IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center"
+                              IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Text="{TemplateBinding Text}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:NumberStepper}" TargetType="c:NumberStepper">
+    <Setter Property="Background" Value="#14FFFFFF" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="3">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="icon ghost" Width="32" Height="32" Command="{Binding DecrementCommand, RelativeSource={RelativeSource TemplatedParent}}">
+              <PathIcon Data="{DynamicResource Icon.Minus}" Width="14" Height="14" />
+            </Button>
+            <TextBlock Text="{TemplateBinding DisplayText}" FontFamily="{DynamicResource Font.Mono}" FontSize="15" FontWeight="Medium"
+                       MinWidth="70" TextAlignment="Center" VerticalAlignment="Center" />
+            <Button Classes="icon ghost" Width="32" Height="32" Command="{Binding IncrementCommand, RelativeSource={RelativeSource TemplatedParent}}">
+              <PathIcon Data="{DynamicResource Icon.Plus}" Width="14" Height="14" />
+            </Button>
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="SegmentItem" TargetType="ListBoxItem">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+    <Setter Property="Padding" Value="16,7" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="PART_ContentPresenter" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                          Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                          Foreground="{TemplateBinding Foreground}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" /></Style>
+    <Style Selector="^:selected">
+      <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:SegmentedControl}" TargetType="c:SegmentedControl">
+    <Setter Property="Background" Value="#14FFFFFF" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="ItemContainerTheme" Value="{StaticResource SegmentItem}" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <UniformGrid Rows="1" />
+      </ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="TrackProgress" TargetType="ProgressBar">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="MinHeight" Value="6" />
+    <Setter Property="Background" Value="#33FFFFFF" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="3" ClipToBounds="True">
+          <Border Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3" HorizontalAlignment="Left" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:Spinner}" TargetType="c:Spinner">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Viewbox>
+          <Canvas Width="24" Height="24" Name="Arc">
+            <Ellipse Width="20" Height="20" Canvas.Left="2" Canvas.Top="2" Stroke="#22FFFFFF" StrokeThickness="2.5" />
+            <Path Data="M12,2 A10,10 0 0 1 22,12" Stroke="{TemplateBinding Foreground}" StrokeThickness="2.5" StrokeLineCap="Round" />
+          </Canvas>
+        </Viewbox>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^ /template/ Canvas#Arc">
+      <Style.Animations>
+        <Animation Duration="0:0:0.9" IterationCount="INFINITE">
+          <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

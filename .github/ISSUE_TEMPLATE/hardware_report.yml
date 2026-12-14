@@ -1,0 +1,42 @@
+name: Hardware report
+description: Tell us what works on your real bar. Good news counts too
+labels: [hardware-report]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: BarUnleashed version
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Bar firmware version
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked
+      options:
+        - label: USB connect
+        - label: Live mirror
+        - label: Timer start, pause, stop
+        - label: Settings (brightness, volume, name)
+        - label: Wi-Fi setup
+        - label: Wi-Fi control after unplugging USB
+        - label: Bluetooth pair and connect
+        - label: Firmware update
+        - label: Apps
+        - label: Notifications
+        - label: Tray icon
+  - type: textarea
+    id: notes
+    attributes:
+      label: What did not work, and anything else

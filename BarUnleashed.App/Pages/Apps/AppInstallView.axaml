@@ -1,0 +1,168 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Apps"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             x:Class="BarUnleashed.App.Pages.Apps.AppInstallView"
+             x:DataType="vm:AppInstallViewModel">
+  <Panel>
+    <!-- Upload and check -->
+    <StackPanel Spacing="18" IsVisible="{Binding IsUploading}">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Classes="pkg">
+          <PathIcon Data="{DynamicResource Icon.Upload}" Width="22" Height="22" Foreground="{DynamicResource Brush.Accent}" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="3" Margin="14,0,0,0" VerticalAlignment="Center">
+          <TextBlock Text="{Binding UploadTitle}" Classes="h3" />
+          <TextBlock Text="{Binding FileName}" Classes="caption mono" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Grid>
+      <StackPanel Spacing="8">
+        <ProgressBar Theme="{StaticResource TrackProgress}" Value="{Binding Progress}" Maximum="100" IsIndeterminate="{Binding IsIndeterminate}" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{x:Static vm:AppsStrings.DoNotUnplug}" Classes="caption" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Classes="caption mono" Margin="16,0,0,0" />
+        </Grid>
+      </StackPanel>
+      <Button Content="{x:Static vm:AppsStrings.Cancel}" Command="{Binding CancelCommand}" HorizontalAlignment="Right" />
+    </StackPanel>
+
+    <!-- Review -->
+    <StackPanel Spacing="18" IsVisible="{Binding IsReview}">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Classes="pkg big">
+          <Panel>
+            <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="32" Height="32" RenderOptions.BitmapInterpolationMode="None" />
+            <PathIcon Data="{DynamicResource Icon.Apps}" Width="26" Height="26" IsVisible="{Binding !HasIcon}" Foreground="{DynamicResource Brush.TextSecondary}" />
+          </Panel>
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="6" Margin="16,0,0,0" VerticalAlignment="Center">
+          <Border Classes="kind" Classes.update="{Binding IsUpdate}" HorizontalAlignment="Left">
+            <TextBlock Text="{Binding KindText}" />
+          </Border>
+          <TextBlock Text="{Binding AppName}" Classes="h2" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Text="{Binding AppDescription}" Classes="body" />
+
+      <Border Classes="group">
+        <StackPanel>
+          <Grid ColumnDefinitions="Auto,*" Classes="kv">
+            <TextBlock Text="{x:Static vm:AppsStrings.ReviewVersion}" Classes="k" />
+            <TextBlock Grid.Column="1" Text="{Binding VersionText}" Classes="v mono" />
+          </Grid>
+          <Border Classes="divider" />
+          <Grid ColumnDefinitions="Auto,*" Classes="kv">
+            <TextBlock Text="{x:Static vm:AppsStrings.ReviewId}" Classes="k" />
+            <TextBlock Grid.Column="1" Text="{Binding AppId}" Classes="v mono" />
+          </Grid>
+          <Border Classes="divider" IsVisible="{Binding HasAuthor}" />
+          <Grid ColumnDefinitions="Auto,*" Classes="kv" IsVisible="{Binding HasAuthor}">
+            <TextBlock Text="{x:Static vm:AppsStrings.ReviewAuthor}" Classes="k" />
+            <TextBlock Grid.Column="1" Text="{Binding AppAuthor}" Classes="v" />
+          </Grid>
+          <Border Classes="divider" IsVisible="{Binding HasApi}" />
+          <Grid ColumnDefinitions="Auto,*" Classes="kv" IsVisible="{Binding HasApi}">
+            <TextBlock Text="{x:Static vm:AppsStrings.ReviewApi}" Classes="k" />
+            <TextBlock Grid.Column="1" Text="{Binding AppApi}" Classes="v mono" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <PathIcon Data="{DynamicResource Icon.Info}" Width="13" Height="13" Foreground="{DynamicResource Brush.TextTertiary}" />
+          <TextBlock Text="{x:Static vm:AppsStrings.ReviewPermissions}" Classes="overline" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Text="{x:Static vm:AppsStrings.ReviewPermissionsText}" Classes="caption" TextWrapping="Wrap" LineHeight="18" />
+        <TextBlock Text="{x:Static vm:AppsStrings.ReviewUpdateNote}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsUpdate}" />
+        <TextBlock Text="{x:Static vm:AppsStrings.ReviewDebug}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsDebug}" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsInstalling}" VerticalAlignment="Center" Margin="0,0,8,0">
+          <c:Spinner Width="16" Height="16" />
+          <TextBlock Text="{x:Static vm:AppsStrings.Installing}" Classes="caption" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Content="{x:Static vm:AppsStrings.Cancel}" Command="{Binding CancelCommand}" IsEnabled="{Binding !IsInstalling}" />
+        <Button Classes="accent" Content="{Binding InstallText}" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Failed -->
+    <StackPanel Spacing="16" IsVisible="{Binding IsFailed}">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Classes="pkg" Background="#26FF4D4D">
+          <PathIcon Data="{DynamicResource Icon.AlertOutline}" Width="22" Height="22" Foreground="{DynamicResource Brush.Danger}" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="3" Margin="14,0,0,0" VerticalAlignment="Center">
+          <TextBlock Text="{x:Static vm:AppsStrings.FailedTitle}" Classes="h3" />
+          <TextBlock Text="{Binding FileName}" Classes="caption mono" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Text="{Binding FailureMessage}" Classes="body" Foreground="{DynamicResource Brush.TextPrimary}" />
+      <StackPanel Spacing="8">
+        <TextBlock Text="{x:Static vm:AppsStrings.Steps}" Classes="overline" />
+        <ItemsControl ItemsSource="{Binding FailureSteps}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Grid ColumnDefinitions="Auto,*">
+                <Ellipse Width="5" Height="5" Fill="{DynamicResource Brush.Accent}" VerticalAlignment="Top" Margin="2,8,10,0" />
+                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="13.5" Foreground="{DynamicResource Brush.TextSecondary}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+      <Button Content="{x:Static vm:AppsStrings.Close}" Command="{Binding CancelCommand}" HorizontalAlignment="Right" />
+    </StackPanel>
+  </Panel>
+
+  <UserControl.Styles>
+    <Style Selector="Border.pkg">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="15" />
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    </Style>
+    <Style Selector="Border.pkg.big">
+      <Setter Property="Width" Value="60" />
+      <Setter Property="Height" Value="60" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Background" Value="#0E0E0E" />
+      <Setter Property="BorderBrush" Value="#1AFFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.kind">
+      <Setter Property="Background" Value="#2600AC34" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="8,2" />
+    </Style>
+    <Style Selector="Border.kind.update">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    </Style>
+    <Style Selector="Border.kind TextBlock">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Rest}" />
+    </Style>
+    <Style Selector="Border.kind.update TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Grid.kv">
+      <Setter Property="Margin" Value="16,11" />
+    </Style>
+    <Style Selector="Grid.kv TextBlock.k">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextTertiary}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Width" Value="110" />
+    </Style>
+    <Style Selector="Grid.kv TextBlock.v">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

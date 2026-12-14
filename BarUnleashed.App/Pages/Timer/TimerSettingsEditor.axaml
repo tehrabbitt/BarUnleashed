@@ -1,0 +1,64 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Timer"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:app="using:BarUnleashed.App"
+             x:Class="BarUnleashed.App.Pages.Timer.TimerSettingsEditor"
+             x:DataType="vm:TimerSettingsEditorViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="8">
+      <c:SegmentedControl ItemsSource="{Binding ModeNames}" SelectedIndex="{Binding ModeIndex}" MinWidth="330" />
+      <TextBlock Text="{Binding ModeHelp}" Classes="caption" Margin="4,0,0,0" />
+    </StackPanel>
+
+    <WrapPanel ItemSpacing="22" LineSpacing="14">
+      <StackPanel Classes="field" IsVisible="{Binding IsSimple}">
+        <TextBlock Classes="overline" Text="{x:Static app:Strings.TimerTime}" />
+        <c:NumberStepper Value="{Binding TotalMinutes}" Minimum="{Binding SimpleMin}" Maximum="{Binding SimpleMax}" Step="5" IsDuration="True" />
+      </StackPanel>
+      <StackPanel Classes="field" IsVisible="{Binding IsInterval}">
+        <TextBlock Classes="overline" Text="{x:Static app:Strings.TimerWork}" />
+        <c:NumberStepper Value="{Binding WorkMinutes}" Minimum="{Binding PhaseMin}" Maximum="{Binding PhaseMax}" Step="5" IsDuration="True" />
+      </StackPanel>
+      <StackPanel Classes="field" IsVisible="{Binding IsInterval}">
+        <TextBlock Classes="overline" Text="{x:Static app:Strings.TimerRest}" />
+        <c:NumberStepper Value="{Binding RestMinutes}" Minimum="{Binding PhaseMin}" Maximum="{Binding PhaseMax}" Step="5" IsDuration="True" />
+      </StackPanel>
+      <StackPanel Classes="field" IsVisible="{Binding IsInterval}">
+        <TextBlock Classes="overline" Text="{x:Static app:Strings.TimerCycles}" />
+        <c:NumberStepper Value="{Binding Cycles}" Minimum="{Binding CyclesMin}" Maximum="{Binding CyclesMax}" Step="1" />
+      </StackPanel>
+    </WrapPanel>
+
+    <Border Classes="group">
+      <StackPanel>
+        <c:SettingRow Icon="{DynamicResource Icon.Play}" Title="{x:Static app:Strings.TimerAutostart}" Description="{x:Static app:Strings.TimerAutostartHelp}"
+                      IsVisible="{Binding IsInterval}">
+          <ToggleSwitch IsChecked="{Binding Autostart}" />
+        </c:SettingRow>
+        <Border Classes="divider" IsVisible="{Binding IsInterval}" />
+        <c:SettingRow Icon="{DynamicResource Icon.Palette}" Title="{x:Static app:Strings.TimerTheme}" Description="{x:Static app:Strings.TimerThemeHelp}">
+          <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" MinWidth="190" />
+        </c:SettingRow>
+        <Border Classes="divider" IsVisible="{Binding IsInterval}" />
+        <c:SettingRow Icon="{DynamicResource Icon.Moon}" Title="{x:Static app:Strings.TimerWorkOnly}" Description="{x:Static app:Strings.TimerWorkOnlyHelp}"
+                      IsVisible="{Binding IsInterval}">
+          <ToggleSwitch IsChecked="{Binding ShowWorkPhaseOnly}" />
+        </c:SettingRow>
+        <Border Classes="divider" />
+        <c:SettingRow Icon="{DynamicResource Icon.SmartHome}" Title="{x:Static app:Strings.TimerSmartHome}" Description="{x:Static app:Strings.TimerSmartHomeHelp}">
+          <ToggleSwitch IsChecked="{Binding TriggerSmartHome}" />
+        </c:SettingRow>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+  <UserControl.Styles>
+    <Style Selector="StackPanel.field">
+      <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="StackPanel.field > TextBlock">
+      <Setter Property="Margin" Value="6,0,0,0" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

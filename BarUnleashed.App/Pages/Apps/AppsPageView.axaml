@@ -1,0 +1,194 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Apps"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:app="using:BarUnleashed.App"
+             x:Class="BarUnleashed.App.Pages.Apps.AppsPageView"
+             x:DataType="vm:AppsPageViewModel"
+             DragDrop.AllowDrop="True">
+  <Panel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ShowGrid}">
+      <StackPanel Classes="page">
+        <Grid ColumnDefinitions="*,Auto" Margin="4,16,0,4">
+          <StackPanel Spacing="4" VerticalAlignment="Center">
+            <TextBlock Text="{x:Static vm:AppsStrings.Title}" Classes="h1" />
+            <TextBlock Text="{x:Static vm:AppsStrings.Subtitle}" Classes="body" MaxWidth="640" HorizontalAlignment="Left" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="16,0,0,0">
+            <Button Classes="icon" Command="{Binding RefreshCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="{x:Static vm:AppsStrings.Refresh}">
+              <PathIcon Data="{DynamicResource Icon.Refresh}" Width="16" Height="16" />
+            </Button>
+            <Button Command="{Binding InstallFromUrlCommand}" IsVisible="{Binding CanUseQueue}" IsEnabled="{Binding IsConnected}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{DynamicResource Icon.Link}" Width="15" Height="15" />
+                <TextBlock Text="{x:Static vm:AppsStrings.InstallUrl}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="accent" Command="{Binding InstallFromFileCommand}" IsEnabled="{Binding IsConnected}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{DynamicResource Icon.Plus}" Width="14" Height="14" />
+                <TextBlock Text="{x:Static vm:AppsStrings.InstallFile}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- Offline -->
+        <Border Classes="card empty" IsVisible="{Binding ShowOffline}">
+          <StackPanel Spacing="12" HorizontalAlignment="Center">
+            <Border Classes="emptybadge"><PathIcon Data="{DynamicResource Icon.Usb}" Width="28" Height="28" Foreground="{DynamicResource Brush.TextTertiary}" /></Border>
+            <TextBlock Text="{x:Static vm:AppsStrings.OfflineTitle}" Classes="h2" HorizontalAlignment="Center" />
+            <TextBlock Text="{x:Static vm:AppsStrings.OfflineText}" Classes="body" TextAlignment="Center" MaxWidth="380" />
+          </StackPanel>
+        </Border>
+
+        <!-- Loading -->
+        <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding ShowLoading}" Margin="6,8">
+          <c:Spinner Width="18" Height="18" />
+          <TextBlock Text="{x:Static vm:AppsStrings.Refresh}" Classes="caption" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Empty -->
+        <Border Classes="card empty dropzone" IsVisible="{Binding ShowEmpty}">
+          <StackPanel Spacing="12" HorizontalAlignment="Center">
+            <Border Classes="emptybadge"><PathIcon Data="{DynamicResource Icon.Apps}" Width="28" Height="28" Foreground="{DynamicResource Brush.Accent}" /></Border>
+            <TextBlock Text="{x:Static vm:AppsStrings.EmptyTitle}" Classes="h2" HorizontalAlignment="Center" />
+            <TextBlock Text="{x:Static vm:AppsStrings.EmptyText}" Classes="body" TextAlignment="Center" MaxWidth="400" />
+            <Button Classes="accent" Content="{x:Static vm:AppsStrings.InstallFile}" Command="{Binding InstallFromFileCommand}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+          </StackPanel>
+        </Border>
+
+        <!-- Installed apps -->
+        <c:SectionHeader Title="{x:Static vm:AppsStrings.Installed}" IsVisible="{Binding HasApps}" />
+        <ItemsControl ItemsSource="{Binding Apps}" IsVisible="{Binding HasApps}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="230" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AppTileViewModel">
+              <Button Classes="tile" Height="148" Command="{Binding Owner.OpenCommand}" CommandParameter="{Binding}">
+                <Grid RowDefinitions="Auto,*,Auto">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="appicon">
+                      <Panel>
+                        <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="24" Height="24" RenderOptions.BitmapInterpolationMode="None" />
+                        <PathIcon Data="{DynamicResource Icon.Apps}" Width="20" Height="20" IsVisible="{Binding !HasIcon}" Foreground="{DynamicResource Brush.TextSecondary}" />
+                      </Panel>
+                    </Border>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                      <Border Classes="soon" IsVisible="{Binding IsDebug}"><TextBlock Text="{x:Static vm:AppsStrings.Debug}" /></Border>
+                      <Border Classes="runpill" IsVisible="{Binding IsRunning}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Rest}" VerticalAlignment="Center" />
+                          <TextBlock Text="{x:Static vm:AppsStrings.Running}" />
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                  <StackPanel Grid.Row="2" Spacing="3">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding VersionText}" Classes="caption mono" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </Grid>
+                    <TextBlock Text="{Binding Subtitle}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Queue (Advanced, newer firmware) -->
+        <c:SectionHeader Title="{x:Static vm:AppsStrings.Queue}" Description="{x:Static vm:AppsStrings.QueueHelp}" IsVisible="{Binding HasQueue}">
+          <Button Classes="ghost small" Content="{x:Static vm:AppsStrings.QueueCancelAll}" Command="{Binding CancelAllQueuedCommand}" />
+        </c:SectionHeader>
+        <Border Classes="list" IsVisible="{Binding HasQueue}">
+          <ItemsControl ItemsSource="{Binding QueueItems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AppQueueItemViewModel">
+                <Grid ColumnDefinitions="*,Auto" Margin="16,12">
+                  <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <TextBlock Text="{Binding OperationText}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding AppId}" Classes="caption mono" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding StatusText}" Classes="caption" />
+                    <ProgressBar Theme="{StaticResource TrackProgress}" Value="{Binding Progress}" Maximum="100" IsVisible="{Binding IsActive}" MaxWidth="360" HorizontalAlignment="Left" Width="360" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="ghost small" Content="{x:Static vm:AppsStrings.Cancel}" VerticalAlignment="Center"
+                          Command="{Binding Owner.CancelQueueItemCommand}" CommandParameter="{Binding}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+
+        <!-- Plain external link -->
+        <Border Classes="list" Margin="0,6,0,0">
+          <c:SettingRow Icon="{DynamicResource Icon.OpenExternal}" Title="{x:Static vm:AppsStrings.CatalogTitle}" Description="{x:Static vm:AppsStrings.CatalogText}"
+                        ShowChevron="True" Command="{Binding OpenCatalogCommand}" />
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Panel IsVisible="{Binding ShowDetail}">
+      <vm:AppDetailView DataContext="{Binding Detail}" />
+    </Panel>
+
+    <!-- Drop overlay -->
+    <Border Classes="dropoverlay" IsVisible="{Binding IsDragOver}" IsHitTestVisible="False">
+      <Border Classes="dropframe">
+        <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Border Classes="emptybadge" Background="{DynamicResource Brush.AccentSoft}">
+            <PathIcon Data="{DynamicResource Icon.Upload}" Width="28" Height="28" Foreground="{DynamicResource Brush.Accent}" />
+          </Border>
+          <TextBlock Text="{x:Static vm:AppsStrings.DropHere}" Classes="h2" HorizontalAlignment="Center" />
+          <TextBlock Text="{x:Static vm:AppsStrings.DropHint}" Classes="body" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
+
+  <UserControl.Styles>
+    <Style Selector="Border.empty">
+      <Setter Property="Padding" Value="32,44" />
+    </Style>
+    <Style Selector="Border.emptybadge">
+      <Setter Property="Width" Value="64" />
+      <Setter Property="Height" Value="64" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.appicon">
+      <Setter Property="Width" Value="44" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="CornerRadius" Value="13" />
+      <Setter Property="Background" Value="#0E0E0E" />
+      <Setter Property="BorderBrush" Value="#1AFFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.runpill">
+      <Setter Property="Background" Value="#1A00AC34" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.runpill TextBlock">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Rest}" />
+    </Style>
+    <Style Selector="Border.dropoverlay">
+      <Setter Property="Background" Value="#EB141414" />
+      <Setter Property="Padding" Value="28" />
+    </Style>
+    <Style Selector="Border.dropframe">
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="Background" Value="#14FF5C16" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

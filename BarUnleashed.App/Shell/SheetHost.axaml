@@ -1,0 +1,37 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="using:BarUnleashed.App.Services"
+             x:Class="BarUnleashed.App.Shell.SheetHost"
+             x:DataType="svc:DialogService"
+             IsVisible="{Binding CurrentSheet, Converter={x:Static ObjectConverters.IsNotNull}}">
+  <Panel>
+    <Border Background="{DynamicResource Brush.Scrim}" PointerPressed="OnScrimPressed" />
+    <Border Classes="sheet" DataContext="{Binding CurrentSheet}" x:DataType="svc:SheetRequest"
+            Background="#1A1A1A" CornerRadius="24" Margin="24" Padding="0"
+            MaxWidth="{Binding MaxWidth}" MaxHeight="760" HorizontalAlignment="Center" VerticalAlignment="Center"
+            BoxShadow="0 24 60 0 #A0000000" BorderBrush="#1AFFFFFF" BorderThickness="1">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="24,20,16,8">
+          <TextBlock Text="{Binding Title}" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Column="1" Classes="icon ghost" Command="{Binding CloseCommand}">
+            <PathIcon Data="{DynamicResource Icon.Close}" Width="14" Height="14" />
+          </Button>
+        </Grid>
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+          <ContentControl Content="{Binding Content}" Margin="24,4,24,24" />
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+  <UserControl.Styles>
+    <Style Selector="Border.sheet">
+      <Style.Animations>
+        <Animation Duration="0:0:0.24" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="TranslateTransform.Y" Value="24" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /><Setter Property="TranslateTransform.Y" Value="0" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </UserControl.Styles>
+</UserControl>

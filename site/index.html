@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BarUnleashed: a Windows app for the BUSY Bar</title>
+<meta name="description" content="BarUnleashed is a free, open source Windows companion app for the BUSY Bar by Flipper Devices. Made by Rabbit-Labs. Unofficial.">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #161616; --panel: #1f1f1f; --line: rgba(255,255,255,.12);
+    --text: #f3f1ee; --dim: #a8a39c; --accent: #ff5c16; --accent-ink: #1a0a02;
+    --purple: #a66bff; --work: #fc1100; --rest: #00ac34;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    --sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, .btn:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+  .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+  code, pre { font-family: var(--mono); font-size: .88em; }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; color: var(--text); }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  nav a { color: var(--dim); margin-left: 26px; font-size: 15px; }
+  nav a:hover { color: var(--text); text-decoration: none; }
+
+  .hero { padding: 56px 0 40px; display: grid; gap: 44px; grid-template-columns: 1fr; }
+  .eyebrow { font: 600 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--purple); }
+  h1 { font-size: clamp(40px, 6.4vw, 76px); line-height: 1.02; letter-spacing: -.035em; margin: 18px 0 20px; max-width: 13ch; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: clamp(18px, 2vw, 21px); color: var(--dim); max-width: 56ch; margin: 0 0 30px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font-weight: 650; font-size: 16px; border: 1px solid var(--line); color: var(--text); transition: transform .15s ease, background .15s ease; }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); background: rgba(255,255,255,.06); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn.primary:hover { background: #ff7033; }
+  .fine { color: var(--dim); font-size: 14px; margin-top: 16px; }
+
+  .bar { margin: 6px 0 0; padding: 14px 18px; border-radius: 22px; background: #0c0c0c; border: 1px solid var(--line); width: fit-content; max-width: 100%; box-shadow: 0 30px 80px -30px rgba(255,92,22,.45); }
+  .bar canvas { display: block; width: min(576px, 78vw); height: auto; image-rendering: pixelated; }
+
+  .shot { border-radius: 16px; border: 1px solid var(--line); overflow: hidden; background: #111; box-shadow: 0 40px 120px -50px #000; }
+  .shot img { display: block; width: 100%; height: auto; }
+
+  .notice { margin: 48px 0 0; padding: 22px 26px; border-radius: 18px; background: linear-gradient(135deg, rgba(166,107,255,.14), rgba(166,107,255,.04)); border: 1px solid rgba(166,107,255,.35); }
+  .notice strong { color: var(--text); }
+  .notice p { margin: 6px 0 0; color: var(--dim); }
+
+  section { padding: 84px 0 0; }
+  h2 { font-size: clamp(28px, 3.6vw, 42px); letter-spacing: -.025em; line-height: 1.1; margin: 0 0 12px; }
+  .sub { color: var(--dim); max-width: 60ch; margin: 0 0 36px; }
+
+  .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; border-radius: 20px; overflow: hidden; background: var(--line); border: 1px solid var(--line); }
+  .feat div { background: var(--panel); padding: 24px 24px 26px; }
+  .feat h3 { margin: 0 0 6px; font-size: 17px; }
+  .feat p { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.5; }
+  .feat .k { font: 600 12px/1 var(--mono); color: var(--accent); letter-spacing: .1em; display: block; margin-bottom: 12px; }
+
+  .duo { display: grid; gap: 22px; grid-template-columns: repeat(2, 1fr); }
+  figure { margin: 0; }
+  figcaption { color: var(--dim); font-size: 14px; margin-top: 10px; }
+
+  pre { background: #0d0d0d; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; overflow-x: auto; line-height: 1.55; color: #e9e4dc; }
+  pre .c { color: #7d776f; }
+  .split { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+
+  .status { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .status th, .status td { text-align: left; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .status th { color: var(--dim); font-weight: 500; width: 44%; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 9px; }
+  .ok { background: var(--rest); } .no { background: #d9a400; }
+
+  footer { margin-top: 96px; padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between; }
+  .rl { display: flex; align-items: center; gap: 14px; color: var(--text); }
+  .rl img { height: 54px; width: auto; }
+  .rl span { color: var(--purple); font-weight: 650; }
+  footer p { max-width: 74ch; margin: 22px 0 0; }
+
+  @media (max-width: 900px) { .feat { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .feat, .duo { grid-template-columns: 1fr; } nav a:not(.keep) { display: none; } .hero { padding-top: 28px; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><img src="icon.png" alt="">BarUnleashed</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#api">Notification API</a>
+      <a href="#status">Status</a>
+      <a class="keep" href="https://github.com/tehrabbitt/BarUnleashed">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Windows · Free · Open source</div>
+        <h1>Your BUSY Bar, <em>on Windows.</em></h1>
+        <p class="lede">BarUnleashed is a companion app for the BUSY Bar by Flipper Devices. Timer, live mirror, settings, firmware, apps and a notification API, in one portable exe with no account and no cloud.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/tehrabbitt/BarUnleashed/releases">Download for Windows</a>
+          <a class="btn" href="https://github.com/tehrabbitt/BarUnleashed">View source</a>
+        </div>
+        <p class="fine">Windows 10 2004 or later, 64-bit. Alpha release: <a href="#status">read the status first</a>.</p>
+      </div>
+      <div class="bar" aria-hidden="true"><canvas id="led" width="72" height="16"></canvas></div>
+      <div class="shot"><img src="shots/home.png" alt="BarUnleashed home screen showing a live mirror of the bar, connection and battery state, and a timer control" width="1280" height="800"></div>
+    </div>
+
+    <div class="notice">
+      <strong>Unofficial.</strong>
+      <p>BarUnleashed is made by Rabbit-Labs. It is not affiliated with, endorsed by, or supported by Flipper Devices or BUSY App. It was written from Flipper's published firmware and client library source.</p>
+    </div>
+
+    <section id="features">
+      <h2>Everything the bar can do locally</h2>
+      <p class="sub">The bar exposes a local HTTP API. BarUnleashed covers all of it, including parts the official apps do not use.</p>
+      <div class="feat">
+        <div><span class="k">USB</span><h3>Plug in and go</h3><p>The bar shows up as a network device. No pairing, no password.</p></div>
+        <div><span class="k">MIRROR</span><h3>Live display</h3><p>See the bar's front display in the app, pixel for pixel.</p></div>
+        <div><span class="k">TIMER</span><h3>Focus timer</h3><p>Simple, Interval and Infinite, with pause, skip and add time.</p></div>
+        <div><span class="k">WI-FI</span><h3>Cut the cable</h3><p>Pair the PC once over USB, then control the bar over your network.</p></div>
+        <div><span class="k">BLUETOOTH</span><h3>Or go wireless</h3><p>Bluetooth LE transport for when there is no cable and no Wi-Fi.</p></div>
+        <div><span class="k">FIRMWARE</span><h3>Updates</h3><p>Self-update, or flash a file with checksum and battery checks.</p></div>
+        <div><span class="k">APPS</span><h3>Bar apps</h3><p>Install, start, stop and configure the apps that run on the bar.</p></div>
+        <div><span class="k">CALLS</span><h3>On-call status</h3><p>Show a status on the bar while your microphone is in use.</p></div>
+        <div><span class="k">ADVANCED</span><h3>Power tools</h3><p>Remote control, file manager, API console and logs, one switch away.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="duo">
+        <figure><div class="shot"><img src="shots/timer.png" alt="A running interval timer with a large countdown" loading="lazy" width="1280" height="800"></div><figcaption>Timer, running a work interval.</figcaption></figure>
+        <figure><div class="shot"><img src="shots/settings.png" alt="Device settings page" loading="lazy" width="1280" height="800"></div><figcaption>Device settings follow the bar live.</figcaption></figure>
+        <figure><div class="shot"><img src="shots/apps.png" alt="Installed apps grid" loading="lazy" width="1280" height="800"></div><figcaption>Apps on the bar.</figcaption></figure>
+        <figure><div class="shot"><img src="shots/wifi-control.png" alt="Wi-Fi control pairing page" loading="lazy" width="1280" height="800"></div><figcaption>Pair once, then go wireless.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="api">
+      <h2>Put anything on the bar</h2>
+      <p class="sub">A local webhook endpoint turns the bar into a notification display for your scripts, builds and home automation. Off by default, this PC only unless you open it up.</p>
+      <div class="split">
+        <div>
+<pre><span class="c"># PowerShell</span>
+Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:8737/v1/notify `
+  -ContentType 'application/json' `
+  -Body '{"title":"Build",
+          "text":"Deploy finished",
+          "icon":"check","duration":8}'</pre>
+<pre><span class="c"># curl</span>
+curl -X POST http://127.0.0.1:8737/v1/notify \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Coffee is ready","icon":"bell"}'</pre>
+          <p class="fine">Adapters included for GitHub, Home Assistant, Uptime Kuma, Grafana and Alertmanager. <a href="https://github.com/tehrabbitt/BarUnleashed/blob/main/BarUnleashed.Automation/README.md">API reference</a></p>
+        </div>
+        <figure><div class="shot"><img src="shots/notifications.png" alt="Notification composer with a pixel preview" loading="lazy" width="1280" height="800"></div><figcaption>Compose and preview before you send.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="status">
+      <h2>Status: alpha</h2>
+      <p class="sub">Version 0.9 has been tested against a simulated bar only. Nobody has confirmed a full session on real hardware yet. Reports are very welcome.</p>
+      <table class="status">
+        <tr><th><span class="dot ok"></span>Libraries and app logic</th><td>Over 600 automated tests against a built-in simulated bar.</td></tr>
+        <tr><th><span class="dot no"></span>USB, Wi-Fi and Bluetooth on real hardware</th><td>Not confirmed yet.</td></tr>
+        <tr><th><span class="dot no"></span>USB on current Windows 11</th><td>Bars on firmware older than 1.2.4 are rejected by a Windows driver update from September 2026. The fix is newer bar firmware. <a href="https://github.com/tehrabbitt/BarUnleashed/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a></td></tr>
+        <tr><th><span class="dot no"></span>Teams, Zoom and Webex detection</th><td>Heuristic, unverified on real installs.</td></tr>
+        <tr><th><span class="dot ok"></span>No bar? Try it anyway</th><td>Run <code>BarUnleashed.exe --sim</code> for a simulated bar.</td></tr>
+      </table>
+      <p class="cta" style="margin-top:30px">
+        <a class="btn" href="https://github.com/tehrabbitt/BarUnleashed/issues/new/choose">Report what works on your bar</a>
+      </p>
+    </section>
+
+    <section>
+      <h2>Private by design</h2>
+      <p class="sub">No account, no analytics, no crash reporting. The app talks to your bar and nothing else, apart from an optional button that fetches the public firmware list. This page sets no cookies and loads nothing from third parties.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <div class="rl"><img src="rabbit-labs-logo.png" alt="Rabbit-Labs logo"><div>BarUnleashed<br><span>by Rabbit-Labs</span></div></div>
+      <div>
+        <a href="https://github.com/tehrabbitt/BarUnleashed">Source</a> ·
+        <a href="https://github.com/tehrabbitt/BarUnleashed/releases">Releases</a> ·
+        <a href="https://github.com/tehrabbitt/BarUnleashed/blob/main/LICENSE">GPL-3.0-or-later</a> ·
+        <a href="https://rabbit-labs.com">rabbit-labs.com</a>
+      </div>
+    </div>
+    <p>RABBIT-LABS is a trademark and the rabbit head logo is a registered trademark of Rabbit-Labs LLC. BUSY Bar, BUSY and Flipper are trademarks of their respective owners and are used only to describe compatibility. Microsoft Teams, Zoom and Webex are trademarks of their respective owners.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var c = document.getElementById('led'); if (!c) return;
+  var g = c.getContext('2d');
+  var F = {'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111',':':'000010000010000'};
+  function glyph(ch, x, y, s) {
+    var b = F[ch]; if (!b) return;
+    for (var i = 0; i < 15; i++) if (b[i] === '1') g.fillRect(x + (i % 3) * s, y + Math.floor(i / 3) * s, s, s);
+  }
+  var total = 25 * 60, start = Date.now();
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw() {
+    var left = still ? total : total - Math.floor((Date.now() - start) / 1000) % total;
+    var t = ('0' + Math.floor(left / 60)).slice(-2) + ':' + ('0' + left % 60).slice(-2);
+    g.fillStyle = '#0c0c0c'; g.fillRect(0, 0, 72, 16);
+    g.fillStyle = '#fc1100';
+    var x = 18;
+    for (var i = 0; i < t.length; i++) { glyph(t[i], x, 3, 2); x += t[i] === ':' ? 6 : 8; }
+    g.fillStyle = '#3a0500'; g.fillRect(2, 14, 68, 1);
+    g.fillStyle = '#ff5c16'; g.fillRect(2, 14, Math.round(68 * (1 - left / total)), 1);
+  }
+  draw(); if (!still) setInterval(draw, 1000);
+})();
+</script>
+</body>
+</html>

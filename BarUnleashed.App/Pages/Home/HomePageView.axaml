@@ -1,0 +1,141 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Home"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             xmlns:app="using:BarUnleashed.App"
+             x:Class="BarUnleashed.App.Pages.Home.HomePageView"
+             x:DataType="vm:HomePageViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Classes="page">
+      <!-- Hero: the bar, live -->
+      <Border Classes="card hero" Padding="0" ClipToBounds="True" Margin="0,12,0,0">
+        <Grid RowDefinitions="Auto,Auto">
+          <Border Background="{DynamicResource Brush.AccentGlow}" Opacity="0.55" IsHitTestVisible="False" Grid.RowSpan="2" />
+          <c:BarMirror Image="{Binding Frame}" IsLive="{Binding IsConnected}" MaxDotSize="9" Margin="36,40,36,28" HorizontalAlignment="Center" />
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="28,0,28,26">
+            <StackPanel Spacing="10" VerticalAlignment="Center">
+              <TextBlock Text="{Binding DeviceName}" Classes="h1" TextTrimming="CharacterEllipsis" />
+              <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding IsConnected}">
+                <c:StatusChip Text="{Binding TransportText}" Icon="{DynamicResource Icon.Usb}" DotBrush="{DynamicResource Brush.Success}" />
+                <c:StatusChip Text="{Binding WifiText}" Icon="{DynamicResource Icon.Wifi}" Classes.off="{Binding !WifiOn}" />
+                <c:StatusChip Text="{Binding BatteryText}">
+                  <c:BatteryIndicator Level="{Binding BatteryLevel}" IsCharging="{Binding Charging}" Width="22" Height="11" />
+                </c:StatusChip>
+              </WrapPanel>
+              <TextBlock Text="{Binding IdentityLine}" Classes="caption mono" IsVisible="{Binding IsAdvanced}" />
+              <StackPanel IsVisible="{Binding !IsConnected}" Spacing="12">
+                <TextBlock Text="{x:Static app:Strings.HomeOfflineText}" Classes="body" />
+                <Button Content="{x:Static app:Strings.HomeOfflineAction}" Command="{Binding ConnectHelpCommand}" HorizontalAlignment="Left" />
+              </StackPanel>
+            </StackPanel>
+
+            <!-- Timer at a glance -->
+            <Border Classes="glance" IsVisible="{Binding IsConnected}">
+              <Grid ColumnDefinitions="Auto,*,Auto" >
+                <Ellipse Width="9" Height="9" Fill="{Binding TimerDot, Converter={x:Static shell:Converters.Brush}}" VerticalAlignment="Center" Margin="2,0,12,0" />
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" MinWidth="150">
+                  <TextBlock Text="{Binding TimerHeadline}" FontWeight="SemiBold" FontSize="14.5" />
+                  <TextBlock Text="{Binding TimerDetail}" Classes="caption" TextTrimming="CharacterEllipsis" MaxWidth="260" HorizontalAlignment="Left" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
+                  <Button Classes="accent" Command="{Binding StartBusyCommand}" IsVisible="{Binding !TimerActive}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{DynamicResource Icon.Play}" Width="14" Height="14" />
+                      <TextBlock Text="{x:Static app:Strings.TrayStart}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="icon" Command="{Binding TogglePauseCommand}" IsVisible="{Binding TimerActive}">
+                    <Panel>
+                      <PathIcon Data="{DynamicResource Icon.Pause}" Width="16" Height="16" IsVisible="{Binding !TimerPaused}" />
+                      <PathIcon Data="{DynamicResource Icon.Play}" Width="16" Height="16" IsVisible="{Binding TimerPaused}" />
+                    </Panel>
+                  </Button>
+                  <Button Classes="icon" Command="{Binding OpenTimerCommand}">
+                    <PathIcon Data="{DynamicResource Icon.ArrowRight}" Width="16" Height="16" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- Finish setup -->
+      <StackPanel Spacing="10" IsVisible="{Binding HasHints}">
+        <c:SectionHeader Title="{x:Static app:Strings.HomeFinishSetup}" />
+        <ItemsControl ItemsSource="{Binding Hints}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SetupHintViewModel">
+              <Border Classes="card" Padding="18,16">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Classes="iconbadge" Background="{DynamicResource Brush.AccentSoft}">
+                    <PathIcon Data="{Binding Icon, Converter={x:Static shell:Converters.Icon}}" Width="20" Height="20" Foreground="{DynamicResource Brush.Accent}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="14,0" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14.5" />
+                    <TextBlock Text="{Binding Text}" Classes="caption" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Content="{Binding ActionText}" Command="{Binding Command}" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Tiles -->
+      <c:SectionHeader Title="{x:Static app:Strings.HomeQuick}" />
+      <ItemsControl ItemsSource="{Binding Tiles}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="210" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:HomeTileViewModel">
+            <Button Classes="tile" Height="132" Command="{Binding Owner.OpenTileCommand}" CommandParameter="{Binding}">
+              <Grid RowDefinitions="Auto,*,Auto">
+                <Grid ColumnDefinitions="*,Auto">
+                  <Border Classes="iconbadge">
+                    <PathIcon Data="{Binding Icon, Converter={x:Static shell:Converters.Icon}}" Width="20" Height="20" />
+                  </Border>
+                  <Border Grid.Column="1" Classes="soon" IsVisible="{Binding IsSoon}" VerticalAlignment="Top">
+                    <TextBlock Text="{x:Static app:Strings.Soon}" />
+                  </Border>
+                </Grid>
+                <StackPanel Grid.Row="2" Spacing="3">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" />
+                  <TextBlock Text="{Binding Text}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+
+  <UserControl.Styles>
+    <Style Selector="Border.glance">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Padding" Value="14,10,10,10" />
+    </Style>
+    <Style Selector="Border.glance">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="16,0,0,0" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Border.glance">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Margin" Value="0,18,0,0" />
+    </Style>
+    <Style Selector="c|StatusChip.off">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextTertiary}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

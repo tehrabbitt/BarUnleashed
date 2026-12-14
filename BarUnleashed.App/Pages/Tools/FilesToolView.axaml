@@ -1,0 +1,183 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Tools"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             x:Class="BarUnleashed.App.Pages.Tools.FilesToolView"
+             x:DataType="vm:FilesToolViewModel"
+             DragDrop.AllowDrop="True">
+  <Panel>
+    <StackPanel Spacing="14">
+      <!-- Toolbar -->
+      <Grid ColumnDefinitions="*,Auto">
+        <ItemsControl ItemsSource="{Binding Crumbs}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:Breadcrumb">
+              <StackPanel Orientation="Horizontal">
+                <Button Classes="crumb" Classes.last="{Binding IsLast}" Command="{Binding Owner.GoToCommand}" CommandParameter="{Binding}">
+                  <TextBlock Text="{Binding Name}" />
+                </Button>
+                <PathIcon Data="{DynamicResource Icon.ChevronRight}" Width="10" Height="10" Foreground="{DynamicResource Brush.TextTertiary}" IsVisible="{Binding !IsLast}" Margin="2,0" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+          <Button Classes="icon" Command="{Binding UpCommand}" IsEnabled="{Binding CanGoUp}" ToolTip.Tip="{x:Static vm:ToolsStrings.FilesUp}">
+            <PathIcon Data="{DynamicResource Icon.ArrowBack}" Width="15" Height="15" RenderTransform="rotate(90deg)" />
+          </Button>
+          <Button Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="{x:Static vm:ToolsStrings.FilesRefresh}">
+            <PathIcon Data="{DynamicResource Icon.Refresh}" Width="15" Height="15" />
+          </Button>
+          <Button Command="{Binding NewFolderCommand}" IsEnabled="{Binding CanWriteHere}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{DynamicResource Icon.Plus}" Width="13" Height="13" />
+              <TextBlock Text="{x:Static vm:ToolsStrings.FilesNewFolder}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="accent" Command="{Binding UploadCommand}" IsEnabled="{Binding CanWriteHere}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{DynamicResource Icon.Upload}" Width="14" Height="14" />
+              <TextBlock Text="{x:Static vm:ToolsStrings.FilesUpload}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Read only note / unlock -->
+      <Border Classes="callout" IsVisible="{Binding IsReadOnlyHere}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <PathIcon Data="{DynamicResource Icon.Lock}" Width="18" Height="18" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,12,0" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{x:Static vm:ToolsStrings.FilesReadOnly}" FontWeight="SemiBold" />
+            <TextBlock Text="{x:Static vm:ToolsStrings.FilesReadOnlyText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="small" Content="{x:Static vm:ToolsStrings.FilesUnlock}" Command="{Binding ToggleUnlockCommand}" Margin="12,0,0,0" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+      <Border Classes="unlocked" IsVisible="{Binding Unlocked}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <PathIcon Data="{DynamicResource Icon.AlertOutline}" Width="16" Height="16" Foreground="{DynamicResource Brush.Danger}" Margin="0,0,10,0" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{x:Static vm:ToolsStrings.FilesUnlocked}" FontSize="13" VerticalAlignment="Center" />
+          <ToggleSwitch Grid.Column="2" IsChecked="{Binding Unlocked, Mode=OneWay}" Command="{Binding ToggleUnlockCommand}" />
+        </Grid>
+      </Border>
+
+      <!-- Transfer -->
+      <Border Classes="card" Padding="18,14" IsVisible="{Binding IsTransferring}">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding TransferText}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Text="{Binding TransferProgress, StringFormat={}{0:0}%}" Classes="caption mono" />
+          </Grid>
+          <ProgressBar Theme="{StaticResource TrackProgress}" Value="{Binding TransferProgress}" Maximum="100" />
+        </StackPanel>
+      </Border>
+
+      <!-- Listing -->
+      <Border Classes="list">
+        <Panel MinHeight="120">
+          <ItemsControl ItemsSource="{Binding Entries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FileEntryViewModel">
+                <Grid ColumnDefinitions="*,Auto" Classes="row">
+                  <Button Classes="rowmain" Command="{Binding Owner.OpenCommand}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Border Classes="ficon" Classes.dir="{Binding IsDirectory}">
+                        <Panel>
+                          <PathIcon Data="{DynamicResource Tools.Folder}" Width="18" Height="18" IsVisible="{Binding IsDirectory}" Foreground="{DynamicResource Brush.Accent}" />
+                          <PathIcon Data="{DynamicResource Tools.File}" Width="17" Height="17" IsVisible="{Binding !IsDirectory}" Foreground="{DynamicResource Brush.TextSecondary}" />
+                        </Panel>
+                      </Border>
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="mono" FontSize="13.5" VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Text="{Binding SizeText}" Classes="caption mono" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="8,0,6,0" VerticalAlignment="Center">
+                    <Button Classes="ghost icon" Command="{Binding Owner.DownloadCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanDownload}" ToolTip.Tip="{x:Static vm:ToolsStrings.FilesDownload}">
+                      <PathIcon Data="{DynamicResource Icon.Download}" Width="15" Height="15" />
+                    </Button>
+                    <Button Classes="ghost icon" Command="{Binding Owner.RenameCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanRename}" ToolTip.Tip="{x:Static vm:ToolsStrings.FilesRename}">
+                      <PathIcon Data="{DynamicResource Icon.Edit}" Width="15" Height="15" />
+                    </Button>
+                    <Button Classes="ghost icon danger" Command="{Binding Owner.DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding CanModify}" ToolTip.Tip="{x:Static vm:ToolsStrings.FilesDelete}">
+                      <PathIcon Data="{DynamicResource Icon.Trash}" Width="15" Height="15" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{x:Static vm:ToolsStrings.FilesEmpty}" Classes="caption" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <c:Spinner Width="20" Height="20" IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+      </Border>
+
+      <!-- Usage -->
+      <StackPanel Spacing="8" IsVisible="{Binding HasUsage}" Margin="4,0">
+        <ProgressBar Theme="{StaticResource TrackProgress}" Value="{Binding UsageFraction}" Maximum="100" Height="4" MinHeight="4" />
+        <TextBlock Text="{Binding UsageText}" Classes="caption" />
+      </StackPanel>
+    </StackPanel>
+
+    <Border Classes="dropoverlay" IsVisible="{Binding IsDragOver}" IsHitTestVisible="False">
+      <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <PathIcon Data="{DynamicResource Icon.Upload}" Width="28" Height="28" Foreground="{DynamicResource Brush.Accent}" />
+        <TextBlock Text="{Binding DropText}" Classes="h3" />
+      </StackPanel>
+    </Border>
+  </Panel>
+
+  <UserControl.Styles>
+    <Style Selector="Button.crumb">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    </Style>
+    <Style Selector="Button.crumb:pointerover">
+      <Setter Property="Background" Value="#14FFFFFF" />
+    </Style>
+    <Style Selector="Button.crumb.last">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Grid.row">
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="Button.rowmain">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="10,8,12,8" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.rowmain:pointerover">
+      <Setter Property="Background" Value="#0FFFFFFF" />
+    </Style>
+    <Style Selector="Border.ficon">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="#12FFFFFF" />
+    </Style>
+    <Style Selector="Border.ficon.dir">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    </Style>
+    <Style Selector="Border.unlocked">
+      <Setter Property="Background" Value="#26FF4D4D" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="16,8,10,8" />
+    </Style>
+    <Style Selector="Border.dropoverlay">
+      <Setter Property="Background" Value="#E6121212" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

@@ -1,0 +1,159 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Tools"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             x:Class="BarUnleashed.App.Pages.Tools.ConsoleToolView"
+             x:DataType="vm:ConsoleToolViewModel">
+  <StackPanel Spacing="18">
+    <!-- Request -->
+    <Border Classes="card" Padding="20">
+      <StackPanel Spacing="14">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" Width="112" Classes="mono" />
+          <TextBox Grid.Column="1" Text="{Binding Path}" Classes="mono" Margin="10,0" PlaceholderText="/api/...">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding SendCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <Button Grid.Column="2" Classes="accent" Command="{Binding SendCommand}" IsEnabled="{Binding CanSend}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Spinner Width="14" Height="14" IsVisible="{Binding IsSending}" />
+              <PathIcon Data="{DynamicResource Icon.Play}" Width="12" Height="12" IsVisible="{Binding !IsSending}" />
+              <TextBlock Text="{x:Static vm:ToolsStrings.ConsoleSend}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <TextBlock Text="{Binding PathProblem}" FontSize="12.5" Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding HasPathProblem}" Margin="4,0,0,0" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Text="{x:Static vm:ToolsStrings.ConsoleKnown}" Classes="overline" VerticalAlignment="Center" Margin="4,0,14,0" />
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Endpoints}" SelectedItem="{Binding SelectedEndpoint}" HorizontalAlignment="Stretch" MaxDropDownHeight="360" PlaceholderText="{x:Static vm:ToolsStrings.ConsoleKnownHint}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:EndpointChoice">
+                <StackPanel Orientation="Horizontal" Spacing="10" Opacity="{Binding Supported, Converter={x:Static vm:ToolConverters.SupportedOpacity}}">
+                  <TextBlock Text="{Binding Method}" Classes="mono" Width="58" FontSize="12.5" Foreground="{DynamicResource Brush.Accent}" />
+                  <TextBlock Text="{Binding Path}" Classes="mono" FontSize="12.5" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
+        <StackPanel Spacing="6">
+          <TextBlock Text="{x:Static vm:ToolsStrings.ConsoleBody}" Classes="overline" Margin="4,0,0,0" />
+          <TextBox Text="{Binding Body}" Classes="mono code" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="84" MaxHeight="220"
+                   PlaceholderText="{x:Static vm:ToolsStrings.ConsoleBodyHint}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Response -->
+    <c:AdaptiveGrid MinItemWidth="300" MaxColumns="1">
+      <Border Classes="card" Padding="20">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="{x:Static vm:ToolsStrings.ConsoleResponse}" Classes="h3" VerticalAlignment="Center" />
+              <Border Classes="status" Classes.ok="{Binding IsOk}" Classes.bad="{Binding IsError}" IsVisible="{Binding HasResponse}">
+                <TextBlock Text="{Binding StatusText}" />
+              </Border>
+              <TextBlock Text="{Binding ElapsedText}" Classes="caption mono" VerticalAlignment="Center" IsVisible="{Binding HasResponse}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="ghost small" Command="{Binding CopyCommand}" IsVisible="{Binding HasResponse}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{DynamicResource Icon.Copy}" Width="13" Height="13" />
+                <TextBlock Text="{x:Static vm:ToolsStrings.ConsoleCopy}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <TextBlock Text="{Binding Note}" Classes="caption" IsVisible="{Binding HasNote}" />
+          <Border Classes="code">
+            <Panel>
+              <TextBlock Text="{x:Static vm:ToolsStrings.ConsoleNoResponse}" Classes="caption" IsVisible="{Binding !HasResponse}" Margin="4" />
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="420" IsVisible="{Binding HasResponse}">
+                <SelectableTextBlock Text="{Binding ResponseText}" FontFamily="{DynamicResource Font.Mono}" FontSize="12.5" LineHeight="19" />
+              </ScrollViewer>
+            </Panel>
+          </Border>
+        </StackPanel>
+      </Border>
+    </c:AdaptiveGrid>
+
+    <!-- History -->
+    <c:SectionHeader Title="{x:Static vm:ToolsStrings.ConsoleHistory}">
+      <Button Classes="ghost small" Content="{x:Static vm:ToolsStrings.ConsoleClear}" Command="{Binding ClearHistoryCommand}" IsVisible="{Binding HasHistory}" />
+    </c:SectionHeader>
+    <TextBlock Text="{x:Static vm:ToolsStrings.ConsoleHistoryEmpty}" Classes="caption" IsVisible="{Binding !HasHistory}" Margin="4,0" />
+    <Border Classes="list" IsVisible="{Binding HasHistory}">
+      <ItemsControl ItemsSource="{Binding History}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ConsoleHistoryItem">
+            <Button Classes="histrow" Command="{Binding Owner.RestoreCommand}" CommandParameter="{Binding}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="status small" Classes.ok="{Binding IsOk}" Classes.bad="{Binding !IsOk}">
+                  <TextBlock Text="{Binding StatusText}" />
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding Line}" Classes="mono" FontSize="13" VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{Binding MsText}" Classes="caption mono" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+  </StackPanel>
+
+  <UserControl.Styles>
+    <Style Selector="TextBox.mono, ComboBox.mono">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    </Style>
+    <Style Selector="Border.code">
+      <Setter Property="Background" Value="#0B0B0B" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="MinHeight" Value="80" />
+    </Style>
+    <Style Selector="TextBox.code">
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="Border.status">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.status TextBlock">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.status.small">
+      <Setter Property="MinWidth" Value="44" />
+    </Style>
+    <Style Selector="Border.status.small TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.status.ok">
+      <Setter Property="Background" Value="#2600AC34" />
+    </Style>
+    <Style Selector="Border.status.ok TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Rest}" />
+    </Style>
+    <Style Selector="Border.status.bad">
+      <Setter Property="Background" Value="#26FF4D4D" />
+    </Style>
+    <Style Selector="Border.status.bad TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+    </Style>
+    <Style Selector="Button.histrow">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="12,9" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.histrow:pointerover">
+      <Setter Property="Background" Value="#0FFFFFFF" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

@@ -1,0 +1,165 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Tools"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             xmlns:shell="using:BarUnleashed.App.Shell"
+             x:Class="BarUnleashed.App.Pages.Tools.RemoteToolView"
+             x:DataType="vm:RemoteToolViewModel"
+             Focusable="True">
+  <StackPanel Spacing="18">
+    <!-- Front mirror and buttons -->
+    <Border Classes="card hero" Padding="0" ClipToBounds="True">
+      <Panel>
+        <Border Background="{DynamicResource Brush.AccentGlow}" Opacity="0.4" IsHitTestVisible="False" />
+        <StackPanel Spacing="20" Margin="28,26,28,22">
+          <c:BarMirror Image="{Binding Front}" IsLive="{Binding IsLive}" MaxDotSize="8" HorizontalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center">
+            <Button Classes="key side" Command="{Binding SendCommand}" CommandParameter="{Binding NavKeys[0]}" IsEnabled="{Binding IsLive}" ToolTip.Tip="Esc">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{DynamicResource Icon.ArrowBack}" Width="15" Height="15" />
+                <TextBlock Text="{x:Static vm:ToolsStrings.KeyBack}" Classes="keylabel" />
+              </StackPanel>
+            </Button>
+            <Border Classes="wheel">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Classes="key arrow" Command="{Binding SendCommand}" CommandParameter="{Binding NavKeys[1]}" IsEnabled="{Binding IsLive}" ToolTip.Tip="{x:Static vm:ToolsStrings.KeyUp}">
+                  <PathIcon Data="{DynamicResource Icon.ChevronDown}" Width="15" Height="15" RenderTransform="rotate(180deg)" />
+                </Button>
+                <Button Classes="key ok" Command="{Binding SendCommand}" CommandParameter="{Binding NavKeys[2]}" IsEnabled="{Binding IsLive}" ToolTip.Tip="Enter">
+                  <TextBlock Text="{x:Static vm:ToolsStrings.KeyOk}" FontWeight="Bold" />
+                </Button>
+                <Button Classes="key arrow" Command="{Binding SendCommand}" CommandParameter="{Binding NavKeys[3]}" IsEnabled="{Binding IsLive}" ToolTip.Tip="{x:Static vm:ToolsStrings.KeyDown}">
+                  <PathIcon Data="{DynamicResource Icon.ChevronDown}" Width="15" Height="15" />
+                </Button>
+              </StackPanel>
+            </Border>
+            <Button Classes="key side start" Command="{Binding SendCommand}" CommandParameter="{Binding NavKeys[4]}" IsEnabled="{Binding IsLive}" ToolTip.Tip="Space">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{DynamicResource Icon.Play}" Width="13" Height="13" />
+                <TextBlock Text="{x:Static vm:ToolsStrings.KeyStart}" Classes="keylabel" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{x:Static vm:ToolsStrings.Shortcuts}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding LastSent}" Classes="caption mono" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="{DynamicResource Brush.Accent}" />
+          </Grid>
+        </StackPanel>
+      </Panel>
+    </Border>
+
+    <c:AdaptiveGrid MinItemWidth="340" MaxColumns="2">
+      <!-- Back display -->
+      <Border Classes="card" Padding="22">
+        <StackPanel Spacing="16">
+          <StackPanel Spacing="3">
+            <TextBlock Text="{x:Static vm:ToolsStrings.BackDisplay}" Classes="h3" />
+            <TextBlock Text="{x:Static vm:ToolsStrings.BackHelp}" Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+          <Border Classes="backscreen">
+            <Panel>
+              <Viewbox Stretch="Uniform" IsVisible="{Binding HasBack}" MaxWidth="480" HorizontalAlignment="Center">
+                <Image Source="{Binding Back}" Width="160" Height="80" RenderOptions.BitmapInterpolationMode="None" />
+              </Viewbox>
+              <TextBlock Text="{x:Static vm:ToolsStrings.BackUnavailable}" Classes="caption" IsVisible="{Binding !HasBack}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Panel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Mode switch -->
+      <Border Classes="card" Padding="22">
+        <StackPanel Spacing="16">
+          <StackPanel Spacing="3">
+            <TextBlock Text="{x:Static vm:ToolsStrings.Switch}" Classes="h3" />
+            <TextBlock Text="{x:Static vm:ToolsStrings.SwitchHelp}" Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding SwitchKeys}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RemoteKey">
+                <Button Classes="pos" Command="{Binding Owner.SendCommand}" CommandParameter="{Binding}" IsEnabled="{Binding Owner.IsLive}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Classes="kbd"><TextBlock Text="{Binding Shortcut}" /></Border>
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{x:Static vm:ToolsStrings.ControlsHelp}" Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </c:AdaptiveGrid>
+  </StackPanel>
+
+  <UserControl.Styles>
+    <Style Selector="Border.wheel">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="CornerRadius" Value="30" />
+      <Setter Property="Padding" Value="4" />
+    </Style>
+    <Style Selector="Button.key">
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.key.arrow">
+      <Setter Property="Width" Value="52" />
+      <Setter Property="Height" Value="52" />
+      <Setter Property="CornerRadius" Value="26" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Button.key.ok">
+      <Setter Property="Width" Value="52" />
+      <Setter Property="Height" Value="52" />
+      <Setter Property="CornerRadius" Value="26" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="#33FFFFFF" />
+    </Style>
+    <Style Selector="Button.key.side">
+      <Setter Property="Height" Value="60" />
+      <Setter Property="CornerRadius" Value="30" />
+      <Setter Property="Padding" Value="22,0" />
+    </Style>
+    <Style Selector="Button.key.start">
+      <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.key.start:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}" />
+    </Style>
+    <Style Selector="TextBlock.keylabel">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.pos">
+      <Setter Property="Padding" Value="6,6,14,6" />
+    </Style>
+    <Style Selector="Border.kbd">
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="MinWidth" Value="24" />
+      <Setter Property="Padding" Value="6,2" />
+    </Style>
+    <Style Selector="Border.kbd TextBlock">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    </Style>
+    <Style Selector="Border.backscreen">
+      <Setter Property="Background" Value="#050505" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14" />
+      <Setter Property="MinHeight" Value="120" />
+      <Setter Property="BorderBrush" Value="#1AFFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

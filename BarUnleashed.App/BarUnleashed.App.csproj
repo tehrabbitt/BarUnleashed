@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <WindowsBuild Condition="'$(WindowsBuild)' == '' And $(RuntimeIdentifier.StartsWith('win'))">true</WindowsBuild>
+    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework Condition="'$(WindowsBuild)' == 'true'">net10.0-windows10.0.19041.0</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <DefineConstants Condition="'$(WindowsBuild)' == 'true'">$(DefineConstants);WINDOWS_BLE</DefineConstants>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>BarUnleashed</AssemblyName>
+    <RootNamespace>BarUnleashed.App</RootNamespace>
+    <ApplicationIcon>Assets\Icons\app.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Product>BarUnleashed</Product>
+    <Company>Rabbit-Labs LLC</Company>
+    <Copyright>Copyright Rabbit-Labs LLC. GPL-3.0-or-later.</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.md" LogicalName="THIRD-PARTY-NOTICES.md" />
+    <EmbeddedResource Include="..\LICENSE" LogicalName="LICENSE" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.2.1" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BarUnleashed.Core\BarUnleashed.Core.csproj" />
+    <ProjectReference Include="..\BarUnleashed.Link\BarUnleashed.Link.csproj" />
+    <ProjectReference Include="..\BarUnleashed.Simulator\BarUnleashed.Simulator.csproj" />
+    <ProjectReference Include="..\BarUnleashed.Ble\BarUnleashed.Ble.csproj" />
+    <ProjectReference Include="..\BarUnleashed.Automation\BarUnleashed.Automation.csproj" />
+    <ProjectReference Include="..\BarUnleashed.Ble.Windows\BarUnleashed.Ble.Windows.csproj" Condition="'$(WindowsBuild)' == 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BarUnleashed.App.Tests" />
+  </ItemGroup>
+</Project>

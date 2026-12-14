@@ -1,0 +1,296 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Bluetooth"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             x:Class="BarUnleashed.App.Pages.Bluetooth.BluetoothPageView"
+             x:DataType="vm:BluetoothPageViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <Grid>
+      <Border Background="{DynamicResource Brush.AccentGlow}" Height="320" VerticalAlignment="Top" Opacity="0.45" IsHitTestVisible="False" />
+      <StackPanel Classes="page narrow">
+        <StackPanel Spacing="4" Margin="4,16,0,0">
+          <TextBlock Text="{x:Static vm:BluetoothStrings.Title}" Classes="h1" />
+          <TextBlock Text="{x:Static vm:BluetoothStrings.Subtitle}" Classes="body" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Adapter state -->
+        <Border Classes="card hero" Padding="24,22">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="radio" Classes.ok="{Binding HeroOk}">
+              <PathIcon Data="{DynamicResource Icon.Bluetooth}" Width="26" Height="26" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="18,0,12,0" Spacing="4" VerticalAlignment="Center">
+              <TextBlock Text="{Binding HeroTitle}" Classes="h2" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding HeroText}" Classes="body" TextWrapping="Wrap" />
+              <TextBlock Text="{x:Static vm:BluetoothStrings.SimulatedNote}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsSimulated}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+              <Border Classes="pill" IsVisible="{Binding IsScanning}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Spinner Width="14" Height="14" />
+                  <TextBlock Text="{x:Static vm:BluetoothStrings.Scanning}" FontSize="12.5" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Button Content="{x:Static vm:BluetoothStrings.CheckAgain}" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Error -->
+        <Border Classes="callout error" IsVisible="{Binding HasError}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="{DynamicResource Icon.Error}" Width="20" Height="20" Foreground="{DynamicResource Brush.Danger}" VerticalAlignment="Top" Margin="0,1,12,0" />
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="{Binding ErrorText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ErrorHint}" Classes="body" FontSize="13" TextWrapping="Wrap"
+                         IsVisible="{Binding ErrorHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="ghost small" Content="{x:Static vm:BluetoothStrings.Dismiss}" Command="{Binding DismissErrorCommand}" VerticalAlignment="Top" Margin="12,0,0,0" />
+          </Grid>
+        </Border>
+
+        <!-- Active connection -->
+        <Border Classes="card" IsVisible="{Binding ShowConnection}" Padding="22,20">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Panel Width="28" Height="28" VerticalAlignment="Center">
+                <c:Spinner Width="22" Height="22" IsVisible="{Binding ConnectionBusy}" />
+                <PathIcon Data="{DynamicResource Icon.CheckCircle}" Width="24" Height="24" Foreground="{DynamicResource Brush.Success}" IsVisible="{Binding ConnectionOk}" />
+              </Panel>
+              <StackPanel Grid.Column="1" Margin="12,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding ConnectionTitle}" Classes="h3" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ConnectionText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding ConnectionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding ConnectionDetail}" Classes="caption mono" TextWrapping="Wrap" IsVisible="{Binding ConnectionDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="ghost" Content="{x:Static vm:BluetoothStrings.Cancel}" Command="{Binding CancelConnectCommand}" IsVisible="{Binding CanCancel}" />
+                <Button Content="{x:Static vm:BluetoothStrings.Disconnect}" Command="{Binding DisconnectCommand}" IsVisible="{Binding CanDisconnect}" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="{x:Static vm:BluetoothStrings.UsbPreferred}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding ShowUsbPreferred}" Margin="40,0,0,0" />
+            <Border Classes="callout" IsVisible="{Binding ShowTruncated}">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{DynamicResource Icon.Alert}" Width="20" Height="20" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,1,12,0" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <TextBlock Text="{x:Static vm:BluetoothStrings.TruncatedTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding TruncatedText}" Classes="body" FontSize="13" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Get the bar ready -->
+        <Border Classes="card" IsVisible="{Binding ShowGuidance}" Padding="22,20">
+          <StackPanel Spacing="14">
+            <TextBlock Text="{x:Static vm:BluetoothStrings.ReadyTitle}" Classes="h3" />
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="12" ColumnSpacing="12">
+              <Border Classes="stepnum"><TextBlock Text="1" /></Border>
+              <TextBlock Grid.Column="1" Text="{x:Static vm:BluetoothStrings.ReadyStep1}" Classes="body" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Border Grid.Row="1" Classes="stepnum"><TextBlock Text="2" /></Border>
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static vm:BluetoothStrings.ReadyStep2}" Classes="body" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Border Grid.Row="2" Classes="stepnum"><TextBlock Text="3" /></Border>
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="{x:Static vm:BluetoothStrings.ReadyStep3}" Classes="body" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Grid>
+
+            <Border Classes="barble warn" IsVisible="{Binding ShowBarBleOff}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <PathIcon Data="{DynamicResource Icon.Usb}" Width="18" Height="18" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{x:Static vm:BluetoothStrings.BarBleOff}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static vm:BluetoothStrings.BarBleOffText}" Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="accent" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding TurnOnBarBleCommand}" IsEnabled="{Binding !IsTurningOn}"
+                        Content="{x:Static vm:BluetoothStrings.TurnOnBarBle}" />
+              </Grid>
+            </Border>
+            <Border Classes="barble" IsVisible="{Binding ShowBarBleOn}">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{DynamicResource Icon.CheckCircle}" Width="18" Height="18" Foreground="{DynamicResource Brush.Success}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{x:Static vm:BluetoothStrings.BarBleOn}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static vm:BluetoothStrings.BarBleOnText}" Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Border Classes="barble" IsVisible="{Binding ShowBarBleConnected}">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{DynamicResource Icon.InfoFill}" Width="18" Height="18" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{x:Static vm:BluetoothStrings.BarBleConnected}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static vm:BluetoothStrings.BarBleConnectedText}" Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Nearby -->
+        <StackPanel Spacing="10" IsVisible="{Binding IsReady}">
+          <c:SectionHeader Title="{x:Static vm:BluetoothStrings.Nearby}" Description="{x:Static vm:BluetoothStrings.NearbyHelp}">
+            <Button Classes="ghost small" Command="{Binding RescanCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{DynamicResource Icon.Refresh}" Width="13" Height="13" />
+                <TextBlock Text="{x:Static vm:BluetoothStrings.Rescan}" />
+              </StackPanel>
+            </Button>
+          </c:SectionHeader>
+          <Border Classes="list" IsVisible="{Binding HasNearby}">
+            <ItemsControl ItemsSource="{Binding Nearby}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BarItem">
+                  <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="iconbadge" VerticalAlignment="Center">
+                      <PathIcon Data="{DynamicResource Icon.BusyBar}" Width="20" Height="20" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0" Spacing="4" VerticalAlignment="Center">
+                      <WrapPanel ItemSpacing="8" LineSpacing="4">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14.5" VerticalAlignment="Center" />
+                        <Border Classes="badge accent" IsVisible="{Binding IsPairingMode}"><TextBlock Text="{x:Static vm:BluetoothStrings.PairingMode}" /></Border>
+                        <Border Classes="badge" IsVisible="{Binding IsPaired}"><TextBlock Text="{x:Static vm:BluetoothStrings.Paired}" /></Border>
+                      </WrapPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                          <Border Classes="sig" Height="5" Opacity="{Binding Bar1}" />
+                          <Border Classes="sig" Height="8" Opacity="{Binding Bar2}" />
+                          <Border Classes="sig" Height="11" Opacity="{Binding Bar3}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Signal}" Classes="caption" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding AddressText}" Classes="caption mono" VerticalAlignment="Center" IsVisible="{Binding ShowAddress}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <Panel Grid.Column="2" VerticalAlignment="Center">
+                      <c:Spinner Width="20" Height="20" IsVisible="{Binding IsBusy}" />
+                      <Button Classes="accent" Content="{x:Static vm:BluetoothStrings.Pair}" IsVisible="{Binding CanPair}"
+                              Command="{Binding Owner.PairCommand}" CommandParameter="{Binding}" />
+                      <Button Content="{x:Static vm:BluetoothStrings.Connect}" IsVisible="{Binding CanConnect}"
+                              Command="{Binding Owner.ConnectCommand}" CommandParameter="{Binding}" />
+                    </Panel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+          <Border Classes="card" Padding="20,18" IsVisible="{Binding ShowNothingFound}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:Spinner Width="18" Height="18" IsVisible="{Binding IsScanning}" />
+              <TextBlock Text="{x:Static vm:BluetoothStrings.NothingFound}" Classes="body" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Paired -->
+        <StackPanel Spacing="10" IsVisible="{Binding IsReady}">
+          <c:SectionHeader Title="{x:Static vm:BluetoothStrings.PairedTitle}" Description="{x:Static vm:BluetoothStrings.PairedHelp}" />
+          <Border Classes="list" IsVisible="{Binding HasPaired}">
+            <ItemsControl ItemsSource="{Binding PairedBars}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BarItem">
+                  <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="iconbadge" VerticalAlignment="Center">
+                      <PathIcon Data="{DynamicResource Icon.Bluetooth}" Width="20" Height="20" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0" Spacing="3" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14.5" VerticalAlignment="Center" />
+                        <Border Classes="badge ok" IsVisible="{Binding IsActive}"><TextBlock Text="{x:Static vm:BluetoothStrings.ConnectedBadge}" /></Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding AddressText}" Classes="caption mono" IsVisible="{Binding ShowAddress}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <c:Spinner Width="20" Height="20" IsVisible="{Binding IsBusy}" />
+                      <Button Content="{x:Static vm:BluetoothStrings.Connect}" IsVisible="{Binding CanConnect}"
+                              Command="{Binding Owner.ConnectCommand}" CommandParameter="{Binding}" />
+                      <Button Classes="ghost" Content="{x:Static vm:BluetoothStrings.Forget}"
+                              Command="{Binding Owner.ForgetCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+          <TextBlock Text="{x:Static vm:BluetoothStrings.NonePaired}" Classes="caption" Margin="4,0" IsVisible="{Binding !HasPaired}" />
+        </StackPanel>
+
+        <!-- Good to know -->
+        <Border Classes="card" Padding="20,18">
+          <Grid ColumnDefinitions="Auto,*">
+            <PathIcon Data="{DynamicResource Icon.InfoFill}" Width="18" Height="18" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Top" Margin="0,2,12,0" />
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="{x:Static vm:BluetoothStrings.SlowerTitle}" FontWeight="SemiBold" />
+              <TextBlock Text="{x:Static vm:BluetoothStrings.SlowerText}" Classes="body" FontSize="13" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+
+  <UserControl.Styles>
+    <Style Selector="Border.radio">
+      <Setter Property="Width" Value="56" />
+      <Setter Property="Height" Value="56" />
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.radio PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    </Style>
+    <Style Selector="Border.radio.ok">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    </Style>
+    <Style Selector="Border.radio.ok PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Border.pill">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+      <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <Style Selector="Border.callout.error">
+      <Setter Property="Background" Value="#2E1414" />
+    </Style>
+    <Style Selector="Border.barble">
+      <Setter Property="Background" Value="#0DFFFFFF" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,12" />
+    </Style>
+    <Style Selector="Border.barble.warn">
+      <Setter Property="Background" Value="#2A2112" />
+    </Style>
+    <Style Selector="Grid.row">
+      <Setter Property="Margin" Value="14,12" />
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badge TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    </Style>
+    <Style Selector="Border.badge.accent">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    </Style>
+    <Style Selector="Border.badge.accent TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Border.badge.ok">
+      <Setter Property="Background" Value="#1A00AC34" />
+    </Style>
+    <Style Selector="Border.badge.ok TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Success}" />
+    </Style>
+    <Style Selector="Border.sig">
+      <Setter Property="Width" Value="4" />
+      <Setter Property="CornerRadius" Value="1.5" />
+      <Setter Property="Background" Value="{DynamicResource Brush.TextSecondary}" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

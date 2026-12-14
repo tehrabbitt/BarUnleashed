@@ -1,0 +1,329 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BarUnleashed.App.Pages.Apps"
+             xmlns:c="using:BarUnleashed.App.Controls"
+             x:Class="BarUnleashed.App.Pages.Apps.AppDetailView"
+             x:DataType="vm:AppDetailViewModel">
+  <UserControl.DataTemplates>
+    <!-- Field rows: label left, control right -->
+    <DataTemplate DataType="vm:BooleanField">
+      <Grid ColumnDefinitions="*,Auto" Classes="field">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldLabel}" />
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Value}" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="vm:IntegerField">
+      <Grid ColumnDefinitions="*,Auto" Classes="field">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldLabel}" />
+        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+          <Border Classes="stepper">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding DecrementCommand}"><PathIcon Data="{DynamicResource Icon.Minus}" Width="12" Height="12" /></Button>
+              <TextBox Grid.Column="1" Text="{Binding Text}" Classes="mono bare" HorizontalContentAlignment="Center" Width="96" />
+              <Button Grid.Column="2" Classes="ghost icon" Width="32" Height="32" Command="{Binding IncrementCommand}"><PathIcon Data="{DynamicResource Icon.Plus}" Width="12" Height="12" /></Button>
+            </Grid>
+          </Border>
+          <TextBlock Text="{Binding RangeText}" Classes="caption" HorizontalAlignment="Center" FontSize="11.5" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="vm:StringField">
+      <Grid ColumnDefinitions="*,Auto" Classes="field">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldLabel}" />
+        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+          <TextBox Text="{Binding Value}" PasswordChar="{Binding PasswordChar}" Width="240" Classes.invalid="{Binding HasError}" />
+          <TextBlock Text="{Binding CountText}" Classes="caption mono" HorizontalAlignment="Right" FontSize="11" Margin="0,0,6,0" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="vm:EnumField">
+      <Grid ColumnDefinitions="*,Auto" Classes="field">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldLabel}" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" MinWidth="180" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="vm:ColorField">
+      <Grid ColumnDefinitions="*,Auto" Classes="field">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldLabel}" />
+        <Button Grid.Column="1" Classes="colorbtn" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="22" Height="22" CornerRadius="7" Background="{Binding Swatch}" BorderBrush="#33FFFFFF" BorderThickness="1" />
+            <TextBlock Text="{Binding Text}" Classes="mono" VerticalAlignment="Center" />
+            <PathIcon Data="{DynamicResource Icon.ChevronDown}" Width="10" Height="10" Foreground="{DynamicResource Brush.TextTertiary}" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Spacing="12" Width="232" Margin="4">
+                <ItemsControl ItemsSource="{x:Static vm:ColorField.Presets}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ColorPreset">
+                      <Button Classes="swatch" Command="{Binding $parent[ItemsControl].((vm:ColorField)DataContext).PickCommand}" CommandParameter="{Binding Hex}" ToolTip.Tip="{Binding Hex}">
+                        <Border Background="{Binding Brush}" CornerRadius="9" BorderBrush="#33FFFFFF" BorderThickness="1" />
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{x:Static vm:AppsStrings.ColorCustom}" Classes="overline" />
+                  <TextBox Text="{Binding Text}" Classes="mono" MaxLength="9" />
+                </StackPanel>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="vm:TimeField">
+      <Grid ColumnDefinitions="*,Auto" Classes="field">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldLabel}" />
+        <TextBox Grid.Column="1" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" Classes="mono" Width="120" HorizontalContentAlignment="Center" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="vm:GeolocationField">
+      <StackPanel Classes="field" Spacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldLabel}" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Text="{x:Static vm:AppsStrings.GeoAuto}" Classes="caption" VerticalAlignment="Center" />
+            <ToggleSwitch IsChecked="{Binding IsAuto}" />
+          </StackPanel>
+        </Grid>
+        <WrapPanel ItemSpacing="14" LineSpacing="10">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static vm:AppsStrings.GeoName}" Classes="overline" Margin="4,0,0,0" />
+            <TextBox Text="{Binding Name}" Width="220" MaxLength="128" />
+          </StackPanel>
+          <StackPanel Spacing="6" IsVisible="{Binding IsFixed}">
+            <TextBlock Text="{x:Static vm:AppsStrings.GeoLat}" Classes="overline" Margin="4,0,0,0" />
+            <TextBox Text="{Binding LatText}" Classes="mono" Width="130" PlaceholderText="52.52" />
+          </StackPanel>
+          <StackPanel Spacing="6" IsVisible="{Binding IsFixed}">
+            <TextBlock Text="{x:Static vm:AppsStrings.GeoLon}" Classes="overline" Margin="4,0,0,0" />
+            <TextBox Text="{Binding LonText}" Classes="mono" Width="130" PlaceholderText="13.405" />
+          </StackPanel>
+        </WrapPanel>
+        <TextBlock Text="{x:Static vm:AppsStrings.GeoHint}" Classes="caption" IsVisible="{Binding IsFixed}" Margin="4,0,0,0" />
+        <TextBlock Text="{x:Static vm:AppsStrings.GeoAutoHelp}" Classes="caption" IsVisible="{Binding IsAuto}" Margin="4,0,0,0" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:GroupField">
+      <StackPanel Classes="groupfield" Spacing="2">
+        <StackPanel Spacing="2" Margin="18,14,18,6">
+          <TextBlock Text="{Binding Label}" Classes="overline" />
+          <TextBlock Text="{Binding Description}" Classes="caption" IsVisible="{Binding HasDescription}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Classes="nested">
+          <ItemsControl ItemsSource="{Binding Children}" />
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:UnsupportedField">
+      <Grid ColumnDefinitions="*,Auto" Classes="field">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldLabel}" />
+        <TextBlock Grid.Column="1" Text="{Binding ValueText}" Classes="caption mono" VerticalAlignment="Center" MaxWidth="240" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="FieldLabel" x:DataType="vm:SettingField">
+      <StackPanel Spacing="3" VerticalAlignment="Center" Margin="0,0,18,0">
+        <TextBlock Text="{Binding Label}" FontSize="14.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding Description}" Classes="caption" IsVisible="{Binding HasDescription}" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasError}">
+          <PathIcon Data="{DynamicResource Icon.AlertOutline}" Width="12" Height="12" Foreground="{DynamicResource Brush.Danger}" />
+          <TextBlock Text="{Binding Error}" FontSize="12.5" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Classes="page narrow">
+      <Button Classes="ghost small" Command="{Binding CloseCommand}" HorizontalAlignment="Left" Margin="-6,14,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <PathIcon Data="{DynamicResource Icon.ArrowBack}" Width="14" Height="14" />
+          <TextBlock Text="{x:Static vm:AppsStrings.Back}" />
+        </StackPanel>
+      </Button>
+
+      <!-- Header -->
+      <Border Classes="card hero" Padding="24">
+        <StackPanel Spacing="18">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="bigicon">
+              <Panel>
+                <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="40" Height="40" RenderOptions.BitmapInterpolationMode="None" />
+                <PathIcon Data="{DynamicResource Icon.Apps}" Width="30" Height="30" IsVisible="{Binding !HasIcon}" Foreground="{DynamicResource Brush.TextSecondary}" />
+              </Panel>
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="6" Margin="18,0,0,0" VerticalAlignment="Center">
+              <WrapPanel ItemSpacing="10" LineSpacing="6">
+                <TextBlock Text="{Binding Name}" Classes="h1" TextTrimming="CharacterEllipsis" />
+                <Border Classes="runpill" IsVisible="{Binding IsRunning}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Rest}" VerticalAlignment="Center" />
+                    <TextBlock Text="{x:Static vm:AppsStrings.Running}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="soon" IsVisible="{Binding IsDebug}"><TextBlock Text="{x:Static vm:AppsStrings.Debug}" /></Border>
+              </WrapPanel>
+              <WrapPanel ItemSpacing="12" LineSpacing="4">
+                <TextBlock Text="{Binding VersionText}" Classes="caption mono" />
+                <TextBlock Text="{Binding AuthorText}" Classes="caption" IsVisible="{Binding HasAuthor}" />
+                <TextBlock Text="{Binding AppId}" Classes="caption mono" />
+              </WrapPanel>
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="{Binding Description}" Classes="body" />
+          <WrapPanel ItemSpacing="10" LineSpacing="10">
+            <Button Classes="accent" Command="{Binding StartCommand}" IsVisible="{Binding ShowNotRunning}" IsEnabled="{Binding !IsWorking}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{DynamicResource Icon.Play}" Width="13" Height="13" />
+                <TextBlock Text="{x:Static vm:AppsStrings.Start}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="solidwhite" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" IsEnabled="{Binding !IsWorking}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{DynamicResource Icon.Stop}" Width="13" Height="13" />
+                <TextBlock Text="{x:Static vm:AppsStrings.Stop}" />
+              </StackPanel>
+            </Button>
+            <Button Command="{Binding RestartCommand}" IsVisible="{Binding IsRunning}" IsEnabled="{Binding !IsWorking}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{DynamicResource Icon.Restart}" Width="14" Height="14" />
+                <TextBlock Text="{x:Static vm:AppsStrings.Restart}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="ghost danger" Command="{Binding DeleteCommand}" IsEnabled="{Binding !IsWorking}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{DynamicResource Icon.Trash}" Width="14" Height="14" />
+                <TextBlock Text="{x:Static vm:AppsStrings.Delete}" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Restart hint -->
+      <Border Classes="callout" IsVisible="{Binding NeedsRestart}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <PathIcon Data="{DynamicResource Icon.Restart}" Width="20" Height="20" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,12,0" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{x:Static vm:AppsStrings.RestartHintTitle}" FontWeight="SemiBold" />
+            <TextBlock Text="{x:Static vm:AppsStrings.RestartHint}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="small" Content="{x:Static vm:AppsStrings.Restart}" Command="{Binding RestartCommand}" Margin="12,0,0,0" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <!-- Settings -->
+      <c:SectionHeader Title="{x:Static vm:AppsStrings.Settings}" Description="{x:Static vm:AppsStrings.SettingsHelp}">
+        <Button Classes="ghost small" Content="{x:Static vm:AppsStrings.ResetDefaults}" Command="{Binding ResetCommand}" IsVisible="{Binding HasForm}" IsEnabled="{Binding !IsSaving}" />
+      </c:SectionHeader>
+
+      <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsLoadingSettings}" Margin="6,4">
+        <c:Spinner Width="18" Height="18" />
+        <TextBlock Text="{x:Static vm:AppsStrings.SettingsLoading}" Classes="caption" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <Border Classes="card" Padding="22,18" IsVisible="{Binding HasSettingsMessage}">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <PathIcon Data="{DynamicResource Icon.Info}" Width="18" Height="18" Foreground="{DynamicResource Brush.TextTertiary}" />
+          <TextBlock Text="{Binding SettingsMessage}" Classes="body" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card form" IsVisible="{Binding HasForm}">
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding Form.Fields, FallbackValue={x:Null}}" />
+          <Border Classes="formfoot">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsDirty}">
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static vm:AppsStrings.Unsaved}" Classes="caption" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                <Button Content="{x:Static vm:AppsStrings.Discard}" Command="{Binding DiscardCommand}" IsEnabled="{Binding IsDirty}" />
+                <Button Classes="accent" Content="{x:Static vm:AppsStrings.Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+
+  <UserControl.Styles>
+    <Style Selector="TextBox.mono">
+      <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    </Style>
+    <Style Selector="Border.bigicon">
+      <Setter Property="Width" Value="72" />
+      <Setter Property="Height" Value="72" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Background" Value="#0E0E0E" />
+      <Setter Property="BorderBrush" Value="#1AFFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.runpill">
+      <Setter Property="Background" Value="#1A00AC34" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.runpill TextBlock">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Rest}" />
+    </Style>
+    <Style Selector="Border.form">
+      <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector=":is(Panel).field">
+      <Setter Property="Margin" Value="18,14" />
+    </Style>
+    <Style Selector="Border.nested">
+      <Setter Property="Background" Value="#08FFFFFF" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Margin" Value="10,0,10,8" />
+    </Style>
+    <Style Selector="Border.formfoot">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.HairlineSoft}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="18,14,12,10" />
+      <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+    <Style Selector="Border.stepper">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Padding" Value="2" />
+    </Style>
+    <Style Selector="TextBox.bare">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="TextBox.bare:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="TextBox.invalid">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+    </Style>
+    <Style Selector="Button.colorbtn">
+      <Setter Property="Padding" Value="8,6,14,6" />
+    </Style>
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="2" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>
