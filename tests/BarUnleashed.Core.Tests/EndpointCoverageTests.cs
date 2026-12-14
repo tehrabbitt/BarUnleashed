@@ -22,7 +22,7 @@ public class EndpointCoverageTests
         yield return new("version", c => c.System.GetVersionAsync(), "GET", "/api/version", Response: "{\"api_semver\":\"29.1.0\"}");
         yield return new("transport", c => c.System.GetTransportAsync(), "GET", "/api/transport", Response: "{\"type\":\"usb\"}");
         yield return new("access get", c => c.Access.GetAsync(), "GET", "/api/access");
-        yield return new("access set key", c => c.Access.SetAsync(AccessMode.Key, "abcd1234"), "POST", "/api/access?mode=key&key=abcd1234");
+        yield return new("access set key", c => c.Access.SetAsync(AccessMode.Key, "12345678"), "POST", "/api/access?mode=key&key=12345678");
         yield return new("access set enabled", c => c.Access.SetAsync(AccessMode.Enabled), "POST", "/api/access?mode=enabled");
         yield return new("tokens list", c => c.Access.ListTokensAsync(), "GET", "/api/access/tokens");
         yield return new("tokens create", c => c.Access.CreateTokenAsync("my-pc"), "POST", "/api/access/tokens", "{\"name\":\"my-pc\"}");

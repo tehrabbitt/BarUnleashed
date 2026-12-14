@@ -56,7 +56,7 @@ Decision order (`api/api_root.c:370-469`), restated from document 01:
 | 9 | No token supplied and connection is on USB | allowed |
 | 10 | Anything else | 403 |
 
-Access key: 4 to 32 characters, letters and digits only (`api/api_root.c:129-130`, `:233-245`). Stored in clear text in `access.json` in the web server data directory (`api/api_root.c:128`, `:298-302`).
+Access key: 4 to 32 characters, letters and digits only (`api/api_root.c:129-130`, `:233-245`). This is the rule from API 29 on (firmware 1.6 release candidates). Released firmware up to 1.5.1 (API 27.16.0) accepts digits only, 4 to 10, and answers 400 Bad Request to anything else, confirmed on a real bar. A key of 4 to 10 digits works everywhere. Stored in clear text in `access.json` in the web server data directory (`api/api_root.c:128`, `:298-302`).
 
 Minted API tokens (`repo/applications/services/api_tokens/api_tokens.h:13-14`, `api_tokens.c`): 32 characters of base64 text from the hardware random generator, `short_id` is the first 8 characters, `display_id` is the first 8 characters, a horizontal ellipsis character U+2026, and the last 6 characters. The full token is returned only in the reply to the mint call. Listed in `/ext/apps_data/tokens/access.json` (`api_tokens.c:17`). Token rights are the same as the access key, with three limits: a token cannot mint tokens, cannot revoke all tokens, and can revoke only itself (`api/api_root.c:593-597`, `:628-643`).
 

@@ -31,7 +31,7 @@ It was written from Flipper's published firmware and client library source, whic
 
 **Alpha. Read this before you download.**
 
-Version 0.9.x works with a real BUSY Bar over USB. Bluetooth and Wi-Fi control have only been tested against a simulated bar so far, so expect bugs there, and please report what you find.
+Version 0.9.x works with a real BUSY Bar over USB (tested on firmware 1.5.1). Bluetooth and Wi-Fi control have only been tested against a simulated bar so far, so expect bugs there, and please report what you find.
 
 | Area | State |
 |---|---|

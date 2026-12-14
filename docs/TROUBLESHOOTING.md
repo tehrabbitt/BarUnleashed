@@ -47,6 +47,10 @@ The bar ignores timer commands whose timestamp is older than its own, and it ans
 
 The bar allows four live connections at once. A browser tab left open on `http://10.0.4.20` counts as one. Close other clients.
 
+## Pair this PC says "Bad Request"
+
+Fixed in 0.9.2. Firmware 1.5.1 and older only accepts an access password of 4 to 10 digits. Version 0.9.1 generated a longer password with letters, which the bar refused. Update BarUnleashed, or type a password of 4 to 10 digits yourself.
+
 ## Wi-Fi control says access is disabled
 
 Network access to the bar is off from the factory and can only be turned on from a trusted connection. Connect by USB or Bluetooth once and use Wi-Fi control, Pair this PC.

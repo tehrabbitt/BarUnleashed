@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2 (2026-12-14)
+
+- Fixed "Pair this PC" failing with "Bad Request" on released firmware (1.5.1 and older). Those versions only accept an access password of 4 to 10 digits, and the app was generating a longer one with letters. The app now uses digits only, which every firmware accepts
+- Pairing errors now say which step failed
+- Status: confirmed over USB on a real bar (firmware 1.5.1, API 27.16.0)
+
 ## 0.9.1 (2026-12-13)
 
 First public release. Alpha: confirmed over USB on a real bar, Bluetooth and Wi-Fi control tested against a simulated bar only.

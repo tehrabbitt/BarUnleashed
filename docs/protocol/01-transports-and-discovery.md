@@ -86,7 +86,7 @@ Decision logic, `repo/applications/services/web_server/http_api/api_root.c:370-4
 4. Otherwise the access mode decides (`:417-426`):
    - `disabled` (factory default, `:855-869`): every other request gets 403 `{"error":"Forbidden"}`.
    - `enabled`: every request is allowed with no credential at all.
-   - `key`: the request must carry `X-API-Token: <value>` where the value is either the access key (4 to 32 alphanumeric characters, `:129-130`, `:233-245`) or a minted 32 character API token (`:446-457`).
+   - `key`: the request must carry `X-API-Token: <value>` where the value is either the access key (4 to 32 alphanumeric characters from API 29 on, digits only and 4 to 10 on older firmware, `:129-130`, `:233-245`) or a minted 32 character API token (`:446-457`).
 5. WebSocket upgrades carry the same value as query parameter `x-api-token` because browsers cannot set headers on WebSocket (`:430-432`).
 
 Consequences for the Windows client:

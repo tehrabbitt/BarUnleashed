@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using BarUnleashed.App.Pages.Lan;
 using BarUnleashed.Core.Api;
+using BarUnleashed.Core.Models;
 using BarUnleashed.Core.Settings;
 using BarUnleashed.Link.Discovery;
 using BarUnleashed.Simulator;
@@ -10,7 +11,7 @@ namespace BarUnleashed.App.Tests;
 /// <summary>Pairing view models against the in-process simulator in Wi-Fi and USB mode.</summary>
 public sealed class LanPairingTests : IAsyncLifetime
 {
-    private const string Key = "abcd1234";
+    private const string Key = "12345678";
     private readonly string _settingsFile = Path.Combine(Path.GetTempPath(), $"bu-lan-{Guid.NewGuid():N}.json");
     private readonly List<SimulatorHost> _hosts = [];
     private SettingsStore _store = null!;
@@ -169,4 +170,26 @@ public sealed class LanPairingTests : IAsyncLifetime
     }
 
     private static async Task<UsbPairResult?> Wrap(Task<UsbPairResult> t) => await t;
+
+    [Fact]
+    public async Task Generated_key_is_accepted_by_firmware_before_api_29()
+    {
+        var sim = await SimulatorHost.StartAsync(new SimulatorOptions
+        {
+            Urls = "http://127.0.0.1:0", Transport = "usb", AccessMode = "enabled", ApiVersion = "27.16.0",
+        });
+        await using var _ = sim;
+        var usb = new BusyBarClient(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, Base(sim));
+        var key = LanPairing.GenerateKey();
+
+        Assert.Matches("^[0-9]{4,10}$", key);
+        Assert.False(AccessKeys.IsValidKey("abcd1234"));
+        Assert.False(AccessKeys.IsValidKey("12345678901"));
+        await usb.Access.SetAsync(AccessMode.Key, key);
+        lock (sim.State.Sync)
+        {
+            Assert.Equal("key", sim.State.AccessMode);
+            Assert.Equal(key, sim.State.AccessKey);
+        }
+    }
 }

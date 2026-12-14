@@ -62,8 +62,8 @@ public static class LanStrings
     public const string AccessKeyLabel = "Password";
     public const string AccessKeyChange = "Change password";
     public const string AccessKeySet = "Set password";
-    public const string AccessKeyRule = "4 to 32 letters and digits, no spaces or symbols.";
-    public const string AccessKeyInvalid = "Use 4 to 32 letters and digits only.";
+    public const string AccessKeyRule = "4 to 10 digits. Numbers only.";
+    public const string AccessKeyInvalid = "Use 4 to 10 digits, numbers only.";
     public const string AccessKeyGenerate = "Generate";
     public const string AccessKeySave = "Save password";
     public const string AccessKeyCancel = "Cancel";

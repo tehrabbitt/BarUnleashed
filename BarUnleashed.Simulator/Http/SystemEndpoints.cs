@@ -7,7 +7,12 @@ namespace BarUnleashed.Simulator;
 
 public static class SystemEndpoints
 {
-    static readonly Regex AccessKey = new("^[A-Za-z0-9]{4,32}$");
+    static readonly Regex AccessKeyNew = new("^[A-Za-z0-9]{4,32}$");
+    static readonly Regex AccessKeyOld = new("^[0-9]{4,10}$");
+
+    // Firmware before API 29 takes digits only, 4 to 10.
+    static Regex AccessKeyRule(DeviceState s) =>
+        Version.TryParse(s.ApiVersion, out var v) && v.Major < 29 ? AccessKeyOld : AccessKeyNew;
     static readonly Regex LogName = new("^[a-zA-Z0-9_-]{1,63}$");
 
     public static void Register(ApiRouter r)
@@ -33,7 +38,7 @@ public static class SystemEndpoints
         r.Map("GET", "/api/access", null, c => Locked(c, s => Reply.Json(new JsonObject
         {
             ["mode"] = s.AccessMode,
-            ["key_valid"] = s.AccessKey != null && AccessKey.IsMatch(s.AccessKey),
+            ["key_valid"] = s.AccessKey != null && AccessKeyRule(s).IsMatch(s.AccessKey),
         })));
         r.Map("POST", "/api/access", null, SetAccess);
         r.Map("GET", "/api/access/tokens", "27.5.0", c => Locked(c, s =>
@@ -141,7 +146,7 @@ public static class SystemEndpoints
         string? mode = c.Query("mode");
         string? key = c.Query("key");
         if (mode is not ("disabled" or "enabled" or "key")) return Reply.BadRequest();
-        if (key != null && !AccessKey.IsMatch(key)) return Reply.BadRequest();
+        if (key != null && !AccessKeyRule(c.State).IsMatch(key)) return Reply.BadRequest();
         if (mode == "key" && key == null) return Reply.BadRequest();
         lock (c.State.Sync)
         {

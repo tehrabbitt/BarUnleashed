@@ -29,8 +29,6 @@ public sealed class LanPairing(LanTokenBook tokens, LanClientFactory? clientFact
         PooledConnectionLifetime = TimeSpan.FromMinutes(1),
     }) { Timeout = Timeout.InfiniteTimeSpan };
 
-    private const string KeyAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-
     public LanTokenBook Tokens { get; } = tokens;
 
     public static string PcTokenName
@@ -42,8 +40,8 @@ public sealed class LanPairing(LanTokenBook tokens, LanClientFactory? clientFact
         }
     }
 
-    public static string GenerateKey(int length = 12) =>
-        new(Enumerable.Range(0, length).Select(_ => KeyAlphabet[RandomNumberGenerator.GetInt32(KeyAlphabet.Length)]).ToArray());
+    public static string GenerateKey(int length = AccessKeys.MaxLength) =>
+        new(Enumerable.Range(0, length).Select(_ => (char)('0' + RandomNumberGenerator.GetInt32(10))).ToArray());
 
     public IBusyBarClient CreateClient(Uri baseUri, string? token) =>
         clientFactory?.Invoke(baseUri, token) ?? new BusyBarClient(SharedHttp, baseUri, string.IsNullOrEmpty(token) ? null : token,
@@ -131,6 +129,7 @@ public sealed class LanPairing(LanTokenBook tokens, LanClientFactory? clientFact
     public async Task<UsbPairResult> PairOverUsbAsync(IBusyBarClient usb, bool tokensSupported, string? newKey,
         Func<WifiStatus, Uri?> lanAddressOf, IProgress<PairStep>? progress = null, CancellationToken ct = default)
     {
+        var stage = "reading the bar's details";
         try
         {
             progress?.Report(PairStep.Access);
@@ -141,6 +140,7 @@ public sealed class LanPairing(LanTokenBook tokens, LanClientFactory? clientFact
             if (access.Mode != AccessMode.Key)
             {
                 if (!AccessKeys.IsValidKey(newKey)) return new UsbPairResult(UsbPairOutcome.NeedsKey);
+                stage = "setting the access password";
                 await usb.Access.SetAsync(AccessMode.Key, newKey, ct);
             }
 
@@ -154,6 +154,7 @@ public sealed class LanPairing(LanTokenBook tokens, LanClientFactory? clientFact
                     try { await usb.Access.RevokeTokenAsync(old, ct); }
                     catch (BusyBarApiException) { }
                 }
+                stage = "creating a token for this PC";
                 var minted = await usb.Access.CreateTokenAsync(PcTokenName, ct);
                 token = minted.Token ?? "";
                 shortId = minted.ShortId;
@@ -168,10 +169,12 @@ public sealed class LanPairing(LanTokenBook tokens, LanClientFactory? clientFact
             var saved = Tokens.Save(serial, device.UsbMac, token, shortId);
 
             progress?.Report(PairStep.Reach);
+            stage = "checking the bar's Wi-Fi";
             var wifi = await usb.Wifi.GetStatusAsync(ct);
             if (wifi.State != WifiState.Connected) return new UsbPairResult(UsbPairOutcome.NotOnWifi, TokenSaved: saved);
             var address = lanAddressOf(wifi);
             if (address is null) return new UsbPairResult(UsbPairOutcome.NotOnWifi, TokenSaved: saved);
+            stage = "reaching the bar over Wi-Fi";
             try
             {
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -192,11 +195,11 @@ public sealed class LanPairing(LanTokenBook tokens, LanClientFactory? clientFact
         }
         catch (BusyBarApiException ex)
         {
-            return new UsbPairResult(UsbPairOutcome.Failed, Detail: ex.Error ?? ex.Message);
+            return new UsbPairResult(UsbPairOutcome.Failed, Detail: $"{ex.Error ?? ex.Message} while {stage}");
         }
         catch (Exception ex) when (IsUnreachable(ex))
         {
-            return new UsbPairResult(UsbPairOutcome.Failed, Detail: ex.Message);
+            return new UsbPairResult(UsbPairOutcome.Failed, Detail: $"{ex.Message} while {stage}");
         }
     }
 

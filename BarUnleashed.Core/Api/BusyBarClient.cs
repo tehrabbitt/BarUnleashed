@@ -121,7 +121,7 @@ internal sealed class AccessApi(BusyBarHttp core) : IAccessApi
     public Task SetAsync(AccessMode mode, string? key = null, CancellationToken ct = default)
     {
         if (mode == AccessMode.Key && !AccessKeys.IsValidKey(key))
-            throw new ArgumentException("Access key must be 4 to 32 letters or digits.", nameof(key));
+            throw new ArgumentException("Access key must be 4 to 10 digits.", nameof(key));
         return core.SendNoResultAsync(HttpMethod.Post, BusyBarHttp.BuildPath("/api/access", ("mode", Wire.Of(mode)), ("key", key)), ct);
     }
 
@@ -145,8 +145,13 @@ internal sealed class AccessApi(BusyBarHttp core) : IAccessApi
 
 public static class AccessKeys
 {
+    // Firmware before API 29 accepts digits only, 4 to 10. Newer firmware also takes letters and up to 32.
+    // The app uses the rule every firmware accepts.
+    public const int MinLength = 4;
+    public const int MaxLength = 10;
+
     public static bool IsValidKey(string? key) =>
-        key is { Length: >= 4 and <= 32 } && key.All(char.IsAsciiLetterOrDigit);
+        key is { Length: >= MinLength and <= MaxLength } && key.All(char.IsAsciiDigit);
 }
 
 internal sealed class NameApi(BusyBarHttp core) : INameApi
