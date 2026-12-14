@@ -31,13 +31,13 @@ It was written from Flipper's published firmware and client library source, whic
 
 **Alpha. Read this before you download.**
 
-Version 0.9.x works with a real BUSY Bar over USB (tested on firmware 1.5.1). Bluetooth and Wi-Fi control have only been tested against a simulated bar so far, so expect bugs there, and please report what you find.
+Version 0.9.x works with a real BUSY Bar over USB and over Wi-Fi (tested on firmware 1.5.1). Bluetooth has only been tested against a simulated bar so far, so expect bugs there, and please report what you find.
 
 | Area | State |
 |---|---|
 | USB on real hardware | Confirmed on a real bar: live mirror, timer, settings, Wi-Fi setup, firmware, apps and notifications. The bar needs firmware 1.2.4 or newer, see the known issue below |
 | Libraries and app logic | Over 600 automated tests pass against a built-in simulated bar |
-| Wi-Fi control on real hardware | Not confirmed yet |
+| Wi-Fi control on real hardware | Confirmed on a real bar: Pair this PC, then unplug USB and the app carries on over Wi-Fi by itself |
 | Bluetooth on real hardware | Never run. Checklist in [HARDWARE-TEST.md](BarUnleashed.Ble.Windows/HARDWARE-TEST.md) |
 | Tray icon, single instance, token storage on Windows | Written, not confirmed on Windows |
 | Call status for Teams, Zoom, Webex | Heuristic and unverified on real installs |

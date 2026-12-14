@@ -43,7 +43,7 @@ jobs:
           $exe = (Get-FileHash "$name/BarUnleashed.exe" -Algorithm SHA256).Hash.ToLower()
           "$zip  $name.zip`n$exe  BarUnleashed.exe" | Set-Content "$name.sha256.txt"
           @"
-          Alpha release. Works with a real bar over USB. Bluetooth and Wi-Fi control are not yet confirmed on hardware: see the Status section of the README.
+          Alpha release. Works with a real bar over USB and Wi-Fi. Bluetooth is not yet confirmed on hardware: see the Status section of the README.
 
           Unzip and run ``BarUnleashed.exe``. No installer. Try ``BarUnleashed.exe --sim`` for a demo without a bar.
 
