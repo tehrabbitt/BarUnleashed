@@ -31,12 +31,12 @@ It was written from Flipper's published firmware and client library source, whic
 
 **Alpha. Read this before you download.**
 
-Version 0.9.x has only been tested against a simulated bar. As of this release nobody has confirmed a full session against real hardware, so expect bugs, and please report what you find.
+Version 0.9.x works with a real BUSY Bar over USB. Bluetooth and Wi-Fi control have only been tested against a simulated bar so far, so expect bugs there, and please report what you find.
 
 | Area | State |
 |---|---|
+| USB on real hardware | Confirmed on a real bar: live mirror, timer, settings, Wi-Fi setup, firmware, apps and notifications. The bar needs firmware 1.2.4 or newer, see the known issue below |
 | Libraries and app logic | Over 600 automated tests pass against a built-in simulated bar |
-| USB on real hardware | Not confirmed yet. See the known issue below |
 | Wi-Fi control on real hardware | Not confirmed yet |
 | Bluetooth on real hardware | Never run. Checklist in [HARDWARE-TEST.md](BarUnleashed.Ble.Windows/HARDWARE-TEST.md) |
 | Tray icon, single instance, token storage on Windows | Written, not confirmed on Windows |
@@ -48,7 +48,7 @@ You can try the whole app without a bar: run `BarUnleashed.exe --sim`.
 
 A Windows update from September 2026 (KB5124008) made the built-in USB network driver reject devices running older BUSY Bar firmware. Device Manager shows "Flipper FZCO Network Interface" with Code 10. This is between Windows and the bar, and no app can work around it.
 
-The fix is bar firmware **1.2.4 or newer**. Details and ways to update without a Mac or iPhone are in [Troubleshooting](docs/TROUBLESHOOTING.md#the-bar-is-not-found-over-usb).
+The fix is bar firmware **1.2.4 or newer**, confirmed on a real bar: after the firmware update it connects. Details and ways to update without a Mac or iPhone are in [Troubleshooting](docs/TROUBLESHOOTING.md#the-bar-is-not-found-over-usb).
 
 ## Features
 

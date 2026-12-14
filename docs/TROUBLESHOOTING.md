@@ -23,7 +23,7 @@ This is the common one on an up to date Windows 11.
 
 The bar presents itself to the PC as a USB network adapter (CDC-NCM) and uses the driver built into Windows, `usbncm.sys`. The September 2026 cumulative update, KB5124008, turned on a stricter check in that driver. Firmware built on the older TinyUSB USB stack reports a value the new check rejects, so the adapter fails to start with Code 10 (`STATUS_DEVICE_HARDWARE_ERROR`).
 
-Flipper fixed this in BUSY Bar firmware **1.2.4** (released 2026-09-11, "Windows 11 USB Network Compatibility Fix"). Firmware 1.2.3 and older is affected.
+Flipper fixed this in BUSY Bar firmware **1.2.4** (released 2026-09-11, "Windows 11 USB Network Compatibility Fix"). Firmware 1.2.3 and older is affected. This fix is confirmed: a bar that showed Code 10 connected normally after its firmware was updated.
 
 To confirm, check the version on the bar: Settings, Firmware, Version info.
 

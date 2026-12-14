@@ -169,11 +169,12 @@ curl -X POST http://127.0.0.1:8737/v1/notify \
 
     <section id="status">
       <h2>Status: alpha</h2>
-      <p class="sub">Version 0.9 has been tested against a simulated bar only. Nobody has confirmed a full session on real hardware yet. Reports are very welcome.</p>
+      <p class="sub">Version 0.9 works with a real BUSY Bar over USB. Bluetooth and Wi-Fi control have only been tested against a simulated bar so far. Reports are very welcome.</p>
       <table class="status">
+        <tr><th><span class="dot ok"></span>USB on a real bar</th><td>Confirmed: live mirror, timer, settings, Wi-Fi setup, firmware, apps and notifications.</td></tr>
         <tr><th><span class="dot ok"></span>Libraries and app logic</th><td>Over 600 automated tests against a built-in simulated bar.</td></tr>
-        <tr><th><span class="dot no"></span>USB, Wi-Fi and Bluetooth on real hardware</th><td>Not confirmed yet.</td></tr>
-        <tr><th><span class="dot no"></span>USB on current Windows 11</th><td>Bars on firmware older than 1.2.4 are rejected by a Windows driver update from September 2026. The fix is newer bar firmware. <a href="https://github.com/tehrabbitt/BarUnleashed/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a></td></tr>
+        <tr><th><span class="dot no"></span>Wi-Fi control and Bluetooth on real hardware</th><td>Not confirmed yet.</td></tr>
+        <tr><th><span class="dot no"></span>Bar firmware older than 1.2.4</th><td>Rejected over USB by a Windows driver update from September 2026. Update the bar's firmware and it connects. <a href="https://github.com/tehrabbitt/BarUnleashed/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a></td></tr>
         <tr><th><span class="dot no"></span>Teams, Zoom and Webex detection</th><td>Heuristic, unverified on real installs.</td></tr>
         <tr><th><span class="dot ok"></span>No bar? Try it anyway</th><td>Run <code>BarUnleashed.exe --sim</code> for a simulated bar.</td></tr>
       </table>
