@@ -75,6 +75,18 @@
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 9px; }
   .ok { background: var(--rest); } .no { background: #d9a400; }
 
+  nav a.rlnav { color: var(--purple); font-weight: 600; }
+  .madeby { margin: 10px 0 0; font-size: 14px; color: var(--dim); }
+  .madeby a { color: var(--purple); font-weight: 600; }
+  .rlcard { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: center; padding: 44px 48px; border-radius: 24px; color: var(--text); background: radial-gradient(120% 140% at 0% 0%, rgba(166,107,255,.22), rgba(166,107,255,.04) 60%), var(--panel); border: 1px solid rgba(166,107,255,.35); transition: transform .18s ease, border-color .18s ease; }
+  .rlcard:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--purple); }
+  .rlcard img { height: 160px; width: auto; }
+  .rlcard h2 { margin: 14px 0 10px; }
+  .rlcard p { color: var(--dim); max-width: 60ch; margin: 0 0 22px; }
+  .btn.purple { background: var(--purple); color: #140a24; border-color: transparent; }
+  a.rl:hover { text-decoration: none; }
+  @media (max-width: 640px) { .rlcard { grid-template-columns: 1fr; padding: 32px 26px; gap: 22px; } .rlcard img { height: 110px; } }
+  @media (prefers-reduced-motion: reduce) { .rlcard { transition: none; } }
   footer { margin-top: 96px; padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
   .foot { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between; }
   .rl { display: flex; align-items: center; gap: 14px; color: var(--text); }
@@ -95,6 +107,7 @@
       <a href="#features">Features</a>
       <a href="#api">Notification API</a>
       <a href="#status">Status</a>
+      <a href="https://rabbit-labs.com" class="rlnav">Rabbit-Labs</a>
       <a class="keep" href="https://github.com/tehrabbitt/BarUnleashed">GitHub</a>
     </nav>
   </header>
@@ -110,6 +123,7 @@
           <a class="btn" href="https://github.com/tehrabbitt/BarUnleashed">View source</a>
         </div>
         <p class="fine">Windows 10 2004 or later, 64-bit. Alpha release: <a href="#status">read the status first</a>.</p>
+        <p class="madeby">A free tool from <a href="https://rabbit-labs.com">Rabbit-Labs</a></p>
       </div>
       <div class="bar" aria-hidden="true"><canvas id="led" width="72" height="16"></canvas></div>
       <div class="shot"><img src="shots/home.png" alt="BarUnleashed home screen showing a live mirror of the bar, connection and battery state, and a timer control" width="1280" height="800"></div>
@@ -117,7 +131,7 @@
 
     <div class="notice">
       <strong>Unofficial.</strong>
-      <p>BarUnleashed is made by Rabbit-Labs. It is not affiliated with, endorsed by, or supported by Flipper Devices or BUSY App. It was written from Flipper's published firmware and client library source.</p>
+      <p>BarUnleashed is made by <a href="https://rabbit-labs.com">Rabbit-Labs</a>. It is not affiliated with, endorsed by, or supported by Flipper Devices or BUSY App. It was written from Flipper's published firmware and client library source.</p>
     </div>
 
     <section id="features">
@@ -187,11 +201,22 @@ curl -X POST http://127.0.0.1:8737/v1/notify \
       <h2>Private by design</h2>
       <p class="sub">No account, no analytics, no crash reporting. The app talks to your bar and nothing else, apart from an optional button that fetches the public firmware list. This page sets no cookies and loads nothing from third parties.</p>
     </section>
+    <section id="rabbit-labs">
+      <a class="rlcard" href="https://rabbit-labs.com">
+        <img src="rabbit-labs-logo.png" alt="Rabbit-Labs logo" width="119" height="160">
+        <div>
+          <div class="eyebrow">Made by Rabbit-Labs</div>
+          <h2>Hardware for hackers, built by hackers.</h2>
+          <p>Rabbit-Labs designs and sells electronics for the Flipper ecosystem and beyond: RF and security research tools, add-on boards and badges. BarUnleashed is our free contribution to BUSY Bar owners on Windows.</p>
+          <span class="btn purple">Visit rabbit-labs.com</span>
+        </div>
+      </a>
+    </section>
   </main>
 
   <footer>
     <div class="foot">
-      <div class="rl"><img src="rabbit-labs-logo.png" alt="Rabbit-Labs logo"><div>BarUnleashed<br><span>by Rabbit-Labs</span></div></div>
+      <a class="rl" href="https://rabbit-labs.com"><img src="rabbit-labs-logo.png" alt="Rabbit-Labs logo"><div>BarUnleashed<br><span>by Rabbit-Labs</span></div></a>
       <div>
         <a href="https://github.com/tehrabbitt/BarUnleashed">Source</a> ·
         <a href="https://github.com/tehrabbitt/BarUnleashed/releases">Releases</a> ·
