@@ -5,7 +5,7 @@
 <h1 align="center">BarUnleashed</h1>
 
 <p align="center">
-  A Windows companion app for the BUSY Bar by Flipper Devices.<br>
+  The first Windows companion app for the BUSY Bar by Flipper Devices.<br>
   Made by <a href="https://rabbit-labs.com">Rabbit-Labs</a>. Free and open source.
 </p>
 
@@ -23,7 +23,7 @@
 
 ## Why
 
-The BUSY Bar ships with companion apps for iPhone and Mac. There is no Windows app. BarUnleashed fills that gap: one portable exe, no account, no cloud, no telemetry.
+The BUSY Bar ships with companion apps for iPhone, Android and Mac. An official Windows app has been announced but, as of December 2026, is still listed as coming soon. BarUnleashed is the first companion app for the bar on Windows: one portable exe, no account, no cloud, no telemetry.
 
 It was written from Flipper's published firmware and client library source, which document the bar's local HTTP API. Nothing was taken from the official apps.
 

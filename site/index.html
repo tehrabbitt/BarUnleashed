@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BarUnleashed: a Windows app for the BUSY Bar</title>
-<meta name="description" content="BarUnleashed is a free, open source Windows companion app for the BUSY Bar by Flipper Devices. Made by Rabbit-Labs. Unofficial.">
+<title>BarUnleashed: the first Windows companion app for the BUSY Bar</title>
+<meta name="description" content="BarUnleashed is the first Windows companion app for the BUSY Bar by Flipper Devices. Free and open source, made by Rabbit-Labs. Unofficial.">
 <link rel="icon" href="icon.png">
 <style>
   :root {
@@ -47,6 +47,13 @@
   .shot { border-radius: 16px; border: 1px solid var(--line); overflow: hidden; background: #111; box-shadow: 0 40px 120px -50px #000; }
   .shot img { display: block; width: 100%; height: auto; }
 
+  .first { margin: 48px 0 0; padding: 26px 30px; border-radius: 18px; display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; background: linear-gradient(135deg, rgba(255,92,22,.16), rgba(255,92,22,.03)); border: 1px solid rgba(255,92,22,.4); }
+  .first-n { font: 700 clamp(40px, 6vw, 64px)/1 var(--mono); color: var(--accent); letter-spacing: -.04em; }
+  .first strong { font-size: 20px; }
+  .first p { margin: 6px 0 0; color: var(--dim); max-width: 70ch; }
+  .first p.jab { margin-top: 12px; font-style: italic; color: var(--text); opacity: .85; }
+  .first + .notice { margin-top: 18px; }
+  @media (max-width: 640px) { .first { grid-template-columns: 1fr; gap: 10px; } }
   .notice { margin: 48px 0 0; padding: 22px 26px; border-radius: 18px; background: linear-gradient(135deg, rgba(166,107,255,.14), rgba(166,107,255,.04)); border: 1px solid rgba(166,107,255,.35); }
   .notice strong { color: var(--text); }
   .notice p { margin: 6px 0 0; color: var(--dim); }
@@ -115,9 +122,9 @@
   <main>
     <div class="hero">
       <div>
-        <div class="eyebrow">Windows · Free · Open source</div>
+        <div class="eyebrow">First on Windows · Free · Open source</div>
         <h1>Your BUSY Bar, <em>on Windows.</em></h1>
-        <p class="lede">BarUnleashed is a companion app for the BUSY Bar by Flipper Devices. Timer, live mirror, settings, firmware, apps and a notification API, in one portable exe with no account and no cloud.</p>
+        <p class="lede">BarUnleashed is the first Windows companion app for the BUSY Bar by Flipper Devices. Timer, live mirror, settings, firmware, apps and a notification API, in one portable exe with no account and no cloud.</p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/tehrabbitt/BarUnleashed/releases">Download for Windows</a>
           <a class="btn" href="https://github.com/tehrabbitt/BarUnleashed">View source</a>
@@ -127,6 +134,15 @@
       </div>
       <div class="bar" aria-hidden="true"><canvas id="led" width="72" height="16"></canvas></div>
       <div class="shot"><img src="shots/home.png" alt="BarUnleashed home screen showing a live mirror of the bar, connection and battery state, and a timer control" width="1280" height="800"></div>
+    </div>
+
+    <div class="first">
+      <div class="first-n">1st</div>
+      <div>
+        <strong>The first companion app for the BUSY Bar on Windows.</strong>
+        <p>The official Windows app is still listed as coming soon. As a Windows user with a BUSY Bar, we built one and released it first, completely free and open source.</p>
+        <p class="jab">Second place is still a podium finish, Flipper.</p>
+      </div>
     </div>
 
     <div class="notice">
@@ -208,7 +224,7 @@ curl -X POST http://127.0.0.1:8737/v1/notify \
         <div>
           <div class="eyebrow">Made by Rabbit-Labs</div>
           <h2>Hardware for hackers, built by hackers.</h2>
-          <p>Rabbit-Labs designs and sells electronics for the Flipper ecosystem and beyond: RF and security research tools, add-on boards and badges. BarUnleashed is our free contribution to BUSY Bar owners on Windows.</p>
+          <p>Rabbit-Labs designs and sells electronics for the Flipper ecosystem and beyond: RF and security research tools, add-on boards and badges. BarUnleashed is our free contribution to BUSY Bar owners on Windows, and the first companion app for the bar on that platform.</p>
           <span class="btn purple">Visit rabbit-labs.com</span>
         </div>
       </a>
